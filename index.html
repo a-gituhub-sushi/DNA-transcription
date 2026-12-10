@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DNA Transcription / DNAの転写</title>
+  <title>DNA Transcription & Translation / DNAの転写と翻訳</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -12,6 +12,8 @@
       --muted: #64748b;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
+      --purple: #7c3aed;
+      --purple-hover: #6d28d9;
       --success: #16a34a;
       --error: #dc2626;
       --border: #e2e8f0;
@@ -35,12 +37,12 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 20px 14px 40px;
+      padding: 20px 14px 44px;
     }
 
     .app {
       width: 100%;
-      max-width: 760px;
+      max-width: 820px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -55,13 +57,13 @@
     }
 
     .title-group h1 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .title-group p {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -71,20 +73,50 @@
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
+      padding: 9px 16px;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
       transition: transform 0.15s ease, background 0.2s ease;
     }
 
-    .lang-btn:hover {
-      background: var(--primary-hover);
+    .lang-btn:hover { background: var(--primary-hover); }
+    .lang-btn:active { transform: scale(0.95); }
+
+    /* フェーズ表示バー */
+    .phase-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    .lang-btn:active {
-      transform: scale(0.95);
+    .phase-pill {
+      background: #e2e8f0;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .phase-pill.active-trans {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .phase-pill.active-transl {
+      background: var(--purple);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+
+    .phase-pill.done {
+      background: #dcfce7;
+      color: var(--success);
     }
 
     .card {
@@ -101,7 +133,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
       margin-bottom: 14px;
     }
@@ -112,7 +144,12 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+    }
+
+    .badge.purple {
+      background: #f5f3ff;
+      color: var(--purple);
     }
 
     .strand-label {
@@ -124,20 +161,44 @@
       justify-content: space-between;
     }
 
-    .strand {
+    /* 4コドン × 3塩基のグループ表示 */
+    .codon-row {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .base {
-      aspect-ratio: 1 / 1.1;
+    .codon-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 5px;
       border-radius: 12px;
+      background: #f8fafc;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .codon-group.codon-active {
+      border-color: var(--purple);
+      background: #f5f3ff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .codon-group.codon-done {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .base {
+      aspect-ratio: 1 / 1.15;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: #fff;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -151,23 +212,21 @@
     .base.G { background: var(--g-color); }
 
     .base.empty {
-      background: #f1f5f9;
+      background: #e2e8f0;
       color: #94a3b8;
-      border: 2px dashed #cbd5e1;
     }
 
     .base.active {
-      border: 3px solid var(--primary);
+      border: 2.5px solid var(--primary);
       background: #eff6ff;
       color: var(--primary);
-      transform: translateY(-3px);
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2);
+      transform: scale(1.06);
     }
 
     .base.dna-active {
       outline: 3px solid var(--primary);
-      outline-offset: 2px;
-      transform: scale(1.05);
+      outline-offset: 1px;
+      transform: scale(1.06);
     }
 
     .base.pop {
@@ -180,11 +239,71 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
+    /* ポリペプチド鎖（アミノ酸のつながり） */
+    .protein-box {
+      background: #faf5ff;
+      border: 2px dashed #d8b4fe;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .protein-chain {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 54px;
+      margin-top: 8px;
+    }
+
+    .aa-bead {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+      animation: popIn 0.28s ease;
+    }
+
+    .aa-bead small {
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .bond {
+      font-weight: 900;
+      color: var(--purple);
+      font-size: 1.1rem;
+    }
+
+    .stop-tag {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: 1.5px solid #fca5a5;
+      animation: popIn 0.28s ease;
+    }
+
+    .empty-chain {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
     .feedback {
-      min-height: 44px;
+      min-height: 46px;
       border-radius: 12px;
       padding: 10px 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -215,8 +334,8 @@
     .choice-btn {
       border: none;
       border-radius: 14px;
-      padding: 16px 8px;
-      font-size: 1.3rem;
+      padding: 14px 8px;
+      font-size: 1.25rem;
       font-weight: 800;
       color: #fff;
       cursor: pointer;
@@ -234,25 +353,133 @@
       opacity: 0.95;
     }
 
-    .choice-btn:active {
-      transform: scale(0.94);
-    }
-
-    .choice-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .choice-btn:active { transform: scale(0.94); }
+    .choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .choice-btn.A { background: var(--a-color); }
     .choice-btn.U { background: var(--u-color); }
     .choice-btn.C { background: var(--c-color); }
     .choice-btn.G { background: var(--g-color); }
 
-    .actions {
+    /* 翻訳用ボタン */
+    .transl-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .aa-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 12px;
+      cursor: pointer;
       display: flex;
-      justify-content: flex-end;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .aa-btn:hover:not(:disabled) {
+      border-color: var(--purple);
+      background: #faf5ff;
+    }
+
+    .aa-btn:active:not(:disabled) { transform: scale(0.96); }
+    .aa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .aa-btn .aa-code {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    .aa-btn .aa-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .aa-btn .aa-trna {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* コドン表 */
+    .codon-chart-wrap {
       margin-top: 14px;
     }
+
+    .chart-toggle {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .codon-chart {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .chart-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-item strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--purple);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .next-btn {
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .next-btn:hover { background: var(--purple-hover); }
+    .next-btn:active { transform: scale(0.96); }
 
     .reset-btn {
       background: #e2e8f0;
@@ -260,26 +487,26 @@
       border: none;
       border-radius: 10px;
       padding: 10px 16px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
+      margin-left: auto;
     }
 
-    .reset-btn:hover {
-      background: #cbd5e1;
-    }
+    .reset-btn:hover { background: #cbd5e1; }
 
-    @media (max-width: 520px) {
-      .strand {
-        gap: 5px;
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .codon-row {
+        grid-template-columns: repeat(2, 1fr);
       }
       .base {
-        font-size: 1rem;
-        border-radius: 8px;
+        font-size: 0.95rem;
       }
       .choice-btn {
         padding: 12px 4px;
-        font-size: 1.15rem;
+        font-size: 1.1rem;
       }
     }
   </style>
@@ -288,33 +515,39 @@
   <div class="app">
     <header>
       <div class="title-group">
-        <h1 id="title">DNAの転写 (Transcription)</h1>
-        <p id="subtitle">鋳型DNAに対応するmRNAの塩基を順番に選ぼう</p>
+        <h1 id="title">DNAの転写と翻訳</h1>
+        <p id="subtitle">セントラルドグマを自分の手で体験しよう</p>
       </div>
       <button class="lang-btn" id="langBtn">English</button>
     </header>
 
-    <div class="card">
+    <div class="phase-bar">
+      <div class="phase-pill active-trans" id="pillTrans">1. 転写 (Transcription)</div>
+      <div class="phase-pill" id="pillTransl">2. 翻訳 (Translation)</div>
+    </div>
+
+    <!-- ステージ1: 転写 -->
+    <div class="card" id="transCard">
       <div class="rule-bar">
-        <span id="ruleText">ルール: A → U / T → A / C → G / G → C</span>
-        <span class="badge" id="progressBadge">0 / 9</span>
+        <span id="ruleText">ルール: A → U / T → A / C → G / G → C（3塩基＝1コドン）</span>
+        <span class="badge" id="transProgress">0 / 12</span>
       </div>
 
       <div class="strand-label">
-        <span id="dnaLabel">DNA（鋳型鎖 / 3' → 5'）</span>
+        <span id="dnaLabel">DNA（鋳型鎖 / 核の中）</span>
         <span>3' ──────── 5'</span>
       </div>
-      <div class="strand" id="dnaStrand"></div>
+      <div class="codon-row" id="dnaStrand"></div>
 
       <div class="strand-label">
-        <span id="mrnaLabel">mRNA（合成中 / 5' → 3'）</span>
+        <span id="mrnaLabel">mRNA（合成中）</span>
         <span>5' ──────── 3'</span>
       </div>
-      <div class="strand" id="mrnaStrand"></div>
+      <div class="codon-row" id="mrnaStrand"></div>
 
-      <div class="feedback" id="feedback">光っているDNAの塩基に合うmRNAの塩基をタップしてください。</div>
+      <div class="feedback" id="transFeedback"></div>
 
-      <div class="controls" id="controls">
+      <div class="controls">
         <button class="choice-btn A" data-base="A">A<span id="nameA">アデニン</span></button>
         <button class="choice-btn U" data-base="U">U<span id="nameU">ウラシル</span></button>
         <button class="choice-btn C" data-base="C">C<span id="nameC">シトシン</span></button>
@@ -322,177 +555,24 @@
       </div>
 
       <div class="actions">
-        <button class="reset-btn" id="resetBtn">新しいDNA配列でやり直す</button>
+        <button class="next-btn hidden" id="goTranslBtn">翻訳ステージへ進む →</button>
+        <button class="reset-btn" id="resetBtn1">新しいDNA配列でやり直す</button>
       </div>
     </div>
-  </div>
 
-  <script>
-    const TEXT = {
-      ja: {
-        title: "DNAの転写 (Transcription)",
-        subtitle: "鋳型DNAに対応するmRNAの塩基を順番に選ぼう",
-        langBtn: "English",
-        ruleText: "ルール: A → U / T → A / C → G / G → C",
-        dnaLabel: "DNA（鋳型鎖）",
-        mrnaLabel: "mRNA（合成中）",
-        prompt: "枠がついているDNAの塩基に合うmRNAの塩基をタップしてください。",
-        correct: (d, r) => `正解！ DNAの「${d}」には mRNAの「${r}」が結合します。`,
-        wrongA: "ヒント: RNAにはT（チミン）がありません。DNAの「A」には「U（ウラシル）」が結合します！",
-        wrong: (d, r) => `おしい！ DNAの「${d}」に相補的な塩基は「${r}」です。`,
-        complete: "転写完了！ mRNAが合成されました。次はリボソームで翻訳（Translation）へ進みます！",
-        resetBtn: "新しいDNA配列でやり直す",
-        names: { A: "アデニン", U: "ウラシル", C: "シトシン", G: "グアニン" }
-      },
-      en: {
-        title: "DNA Transcription",
-        subtitle: "Match each DNA template base with its complementary mRNA base",
-        langBtn: "日本語",
-        ruleText: "Rule: A → U / T → A / C → G / G → C",
-        dnaLabel: "DNA (Template Strand)",
-        mrnaLabel: "mRNA (Synthesizing)",
-        prompt: "Tap the mRNA base that pairs with the highlighted DNA base.",
-        correct: (d, r) => `Correct! DNA "${d}" pairs with mRNA "${r}".`,
-        wrongA: 'Hint: RNA uses Uracil (U) instead of Thymine (T). DNA "A" pairs with "U"!',
-        wrong: (d, r) => `Try again! DNA "${d}" pairs with mRNA "${r}".`,
-        complete: "Transcription complete! Your mRNA strand is ready for Translation at the ribosome!",
-        resetBtn: "New DNA Sequence",
-        names: { A: "Adenine", U: "Uracil", C: "Cytosine", G: "Guanine" }
-      }
-    };
+    <!-- ステージ2: 翻訳 -->
+    <div class="card hidden" id="translCard">
+      <div class="rule-bar">
+        <span id="translRule">リボソームでmRNAのコドン（3塩基）を読み取り、アミノ酸をつなげよう</span>
+        <span class="badge purple" id="translProgress">コドン 1 / 4</span>
+      </div>
 
-    const PAIR = { A: "U", T: "A", C: "G", G: "C" };
-    const DNA_BASES = ["A", "T", "C", "G"];
-    const LENGTH = 9;
+      <div class="strand-label">
+        <span id="translMrnaLabel">完成したmRNA（リボソーム上）</span>
+        <span>5' ──────── 3'</span>
+      </div>
+      <div class="codon-row" id="translMrnaStrand"></div>
 
-    let lang = "ja";
-    let dna = [];
-    let mrna = [];
-    let currentIndex = 0;
-
-    const el = {
-      title: document.getElementById("title"),
-      subtitle: document.getElementById("subtitle"),
-      langBtn: document.getElementById("langBtn"),
-      ruleText: document.getElementById("ruleText"),
-      progressBadge: document.getElementById("progressBadge"),
-      dnaLabel: document.getElementById("dnaLabel"),
-      mrnaLabel: document.getElementById("mrnaLabel"),
-      dnaStrand: document.getElementById("dnaStrand"),
-      mrnaStrand: document.getElementById("mrnaStrand"),
-      feedback: document.getElementById("feedback"),
-      resetBtn: document.getElementById("resetBtn"),
-      buttons: document.querySelectorAll(".choice-btn"),
-      nameA: document.getElementById("nameA"),
-      nameU: document.getElementById("nameU"),
-      nameC: document.getElementById("nameC"),
-      nameG: document.getElementById("nameG")
-    };
-
-    function generateSequence() {
-      // 開始コドン(AUG)になるように最初はTACにする
-      dna = ["T", "A", "C"];
-      for (let i = 3; i < LENGTH; i++) {
-        dna.push(DNA_BASES[Math.floor(Math.random() * DNA_BASES.length)]);
-      }
-      mrna = Array(LENGTH).fill("");
-      currentIndex = 0;
-      setFeedback(TEXT[lang].prompt, "");
-      render();
-    }
-
-    function setFeedback(msg, type) {
-      el.feedback.textContent = msg;
-      el.feedback.className = "feedback" + (type ? " " + type : "");
-    }
-
-    function updateTexts() {
-      const t = TEXT[lang];
-      el.title.textContent = t.title;
-      el.subtitle.textContent = t.subtitle;
-      el.langBtn.textContent = t.langBtn;
-      el.ruleText.textContent = t.ruleText;
-      el.dnaLabel.textContent = t.dnaLabel;
-      el.mrnaLabel.textContent = t.mrnaLabel;
-      el.resetBtn.textContent = t.resetBtn;
-      el.nameA.textContent = t.names.A;
-      el.nameU.textContent = t.names.U;
-      el.nameC.textContent = t.names.C;
-      el.nameG.textContent = t.names.G;
-      if (currentIndex === LENGTH) {
-        setFeedback(t.complete, "success");
-      } else if (currentIndex === 0) {
-        setFeedback(t.prompt, "");
-      }
-    }
-
-    function render() {
-      el.progressBadge.textContent = `${currentIndex} / ${LENGTH}`;
-      el.dnaStrand.innerHTML = "";
-      el.mrnaStrand.innerHTML = "";
-
-      dna.forEach((b, i) => {
-        const div = document.createElement("div");
-        div.className = `base ${b}` + (i === currentIndex ? " dna-active" : "");
-        div.textContent = b;
-        el.dnaStrand.appendChild(div);
-      });
-
-      mrna.forEach((b, i) => {
-        const div = document.createElement("div");
-        if (b) {
-          div.className = `base ${b} pop`;
-          div.textContent = b;
-        } else if (i === currentIndex) {
-          div.className = "base active";
-          div.textContent = "?";
-        } else {
-          div.className = "base empty";
-          div.textContent = "·";
-        }
-        el.mrnaStrand.appendChild(div);
-      });
-
-      const finished = currentIndex >= LENGTH;
-      el.buttons.forEach(btn => btn.disabled = finished);
-    }
-
-    el.buttons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (currentIndex >= LENGTH) return;
-        const chosen = btn.dataset.base;
-        const targetDna = dna[currentIndex];
-        const expected = PAIR[targetDna];
-        const t = TEXT[lang];
-
-        if (chosen === expected) {
-          mrna[currentIndex] = chosen;
-          currentIndex++;
-          if (currentIndex === LENGTH) {
-            setFeedback(t.complete, "success");
-          } else {
-            setFeedback(t.correct(targetDna, expected), "success");
-          }
-          render();
-        } else {
-          if (targetDna === "A") {
-            setFeedback(t.wrongA, "error");
-          } else {
-            setFeedback(t.wrong(targetDna, expected), "error");
-          }
-        }
-      });
-    });
-
-    el.langBtn.addEventListener("click", () => {
-      lang = lang === "ja" ? "en" : "ja";
-      updateTexts();
-    });
-
-    el.resetBtn.addEventListener("click", generateSequence);
-
-    updateTexts();
-    generateSequence();
-  </script>
-</body>
-</html>
+      <div class="protein-box">
+        <div class="strand-label" style="margin-bottom:0;">
+          <span id="proteinLabel">合成中のタンパク質（ポリペプチド鎖）</span>

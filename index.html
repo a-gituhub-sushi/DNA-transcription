@@ -1,4 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNA Transcription / DNAの転写</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --error: #dc2626;
+      --border: #e2e8f0;
+      --a-color: #ef4444;
+      --t-color: #3b82f6;
+      --u-color: #f59e0b;
+      --c-color: #10b981;
+      --g-color: #8b5cf6;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
     }
 
@@ -13,7 +40,7 @@
 
     .app {
       width: 100%;
-      max-width: 760px;
+      max-width: 820px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -52,13 +79,8 @@
       transition: transform 0.15s ease, background 0.2s ease;
     }
 
-    .lang-btn:hover {
-      background: var(--primary-hover);
-    }
-
-    .lang-btn:active {
-      transform: scale(0.95);
-    }
+    .lang-btn:hover { background: var(--primary-hover); }
+    .lang-btn:active { transform: scale(0.95); }
 
     .card {
       background: var(--card);
@@ -92,65 +114,70 @@
       font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
+      margin: 4px 0;
     }
 
-    .strand {
+    .helix-stage {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      margin: 8px 0 14px;
+      overflow-x: auto;
+    }
+
+    .backbone {
+      height: 8px;
+      border-radius: 999px;
+      width: 100%;
+    }
+
+    .backbone.dna-bar {
+      background: linear-gradient(90deg, #94a3b8, #64748b);
+      margin-bottom: 2px;
+    }
+
+    .backbone.mrna-bar {
+      background: linear-gradient(90deg, #60a5fa, #3b82f6);
+      margin-top: 2px;
+    }
+
+    .pairs-grid {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(9, minmax(46px, 1fr));
+      gap: 6px;
+      align-items: stretch;
     }
 
-    .base {
-      aspect-ratio: 1 / 1.1;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #fff;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      user-select: none;
+    .pair-col {
+      position: relative;
+      height: 150px;
+      border-radius: 10px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .base.A { background: var(--a-color); }
-    .base.T { background: var(--t-color); }
-    .base.U { background: var(--u-color); }
-    .base.C { background: var(--c-color); }
-    .base.G { background: var(--g-color); }
-
-    .base.empty {
-      background: #f1f5f9;
-      color: #94a3b8;
-      border: 2px dashed #cbd5e1;
+    .pair-col.active-col {
+      background: rgba(37, 99, 235, 0.08);
+      box-shadow: inset 0 0 0 2px var(--primary);
     }
 
-    .base.active {
-      border: 3px solid var(--primary);
-      background: #eff6ff;
-      color: var(--primary);
-      transform: translateY(-3px);
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2);
+    .pair-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
     }
 
-    .base.dna-active {
-      outline: 3px solid var(--primary);
-      outline-offset: 2px;
-      transform: scale(1.05);
+    .mrna-pop {
+      animation: dockUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center bottom;
     }
 
-    .base.pop {
-      animation: popIn 0.25s ease;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.6); opacity: 0.4; }
-      70% { transform: scale(1.12); }
-      100% { transform: scale(1); opacity: 1; }
+    @keyframes dockUp {
+      0% { transform: translateY(16px); opacity: 0.3; }
+      100% { transform: translateY(0); opacity: 1; }
     }
 
     .feedback {
@@ -188,8 +215,8 @@
     .choice-btn {
       border: none;
       border-radius: 14px;
-      padding: 16px 8px;
-      font-size: 1.3rem;
+      padding: 14px 8px;
+      font-size: 1.25rem;
       font-weight: 800;
       color: #fff;
       cursor: pointer;
@@ -207,19 +234,19 @@
       opacity: 0.95;
     }
 
-    .choice-btn:active {
-      transform: scale(0.94);
-    }
-
-    .choice-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .choice-btn:active { transform: scale(0.94); }
+    .choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .choice-btn.A { background: var(--a-color); }
     .choice-btn.U { background: var(--u-color); }
     .choice-btn.C { background: var(--c-color); }
     .choice-btn.G { background: var(--g-color); }
+
+    .btn-shape {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
 
     .actions {
       display: flex;
@@ -238,22 +265,12 @@
       cursor: pointer;
     }
 
-    .reset-btn:hover {
-      background: #cbd5e1;
-    }
+    .reset-btn:hover { background: #cbd5e1; }
 
-    @media (max-width: 520px) {
-      .strand {
-        gap: 5px;
-      }
-      .base {
-        font-size: 1rem;
-        border-radius: 8px;
-      }
-      .choice-btn {
-        padding: 12px 4px;
-        font-size: 1.15rem;
-      }
+    @media (max-width: 560px) {
+      .pair-col { height: 126px; }
+      .pairs-grid { gap: 4px; }
+      .choice-btn { padding: 10px 4px; font-size: 1.1rem; }
     }
   </style>
 </head>
@@ -274,24 +291,48 @@
       </div>
 
       <div class="strand-label">
-        <span id="dnaLabel">DNA（鋳型鎖 / 3' → 5'）</span>
+        <span id="dnaLabel">DNA（鋳型鎖）</span>
         <span>3' ──────── 5'</span>
       </div>
-      <div class="strand" id="dnaStrand"></div>
+
+      <div class="helix-stage">
+        <div class="backbone dna-bar"></div>
+        <div class="pairs-grid" id="pairsGrid"></div>
+        <div class="backbone mrna-bar"></div>
+      </div>
 
       <div class="strand-label">
-        <span id="mrnaLabel">mRNA（合成中 / 5' → 3'）</span>
+        <span id="mrnaLabel">mRNA（合成中）</span>
         <span>5' ──────── 3'</span>
       </div>
-      <div class="strand" id="mrnaStrand"></div>
 
-      <div class="feedback" id="feedback">光っているDNAの塩基に合うmRNAの塩基をタップしてください。</div>
+      <div class="feedback" id="feedback"></div>
 
-      <div class="controls" id="controls">
-        <button class="choice-btn A" data-base="A">A<span id="nameA">アデニン</span></button>
-        <button class="choice-btn U" data-base="U">U<span id="nameU">ウラシル</span></button>
-        <button class="choice-btn C" data-base="C">C<span id="nameC">シトシン</span></button>
-        <button class="choice-btn G" data-base="G">G<span id="nameG">グアニン</span></button>
+      <div class="controls">
+        <button class="choice-btn A" data-base="A">
+          <svg class="btn-shape" viewBox="0 0 60 60">
+            <path d="M 8,56 L 52,56 L 52,20 L 42,20 C 42,8 36,4 30,4 C 24,4 18,8 18,20 L 8,20 Z" fill="rgba(255,255,255,0.92)"/>
+          </svg>
+          A<span id="nameA">アデニン</span>
+        </button>
+        <button class="choice-btn U" data-base="U">
+          <svg class="btn-shape" viewBox="0 0 60 60">
+            <path d="M 8,56 L 52,56 L 52,18 L 42,18 C 42,30 36,34 30,34 C 24,34 18,30 18,18 L 8,18 Z" fill="rgba(255,255,255,0.92)"/>
+          </svg>
+          U<span id="nameU">ウラシル</span>
+        </button>
+        <button class="choice-btn C" data-base="C">
+          <svg class="btn-shape" viewBox="0 0 60 60">
+            <path d="M 8,56 L 52,56 L 52,18 L 40,18 L 40,34 L 20,34 L 20,18 L 8,18 Z" fill="rgba(255,255,255,0.92)"/>
+          </svg>
+          C<span id="nameC">シトシン</span>
+        </button>
+        <button class="choice-btn G" data-base="G">
+          <svg class="btn-shape" viewBox="0 0 60 60">
+            <path d="M 8,56 L 52,56 L 52,20 L 40,20 L 40,4 L 20,4 L 20,20 L 8,20 Z" fill="rgba(255,255,255,0.92)"/>
+          </svg>
+          G<span id="nameG">グアニン</span>
+        </button>
       </div>
 
       <div class="actions">
@@ -310,57 +351,60 @@
         dnaLabel: "DNA（鋳型鎖）",
         mrnaLabel: "mRNA（合成中）",
         prompt: "枠がついているDNAの塩基に合うmRNAの塩基をタップしてください。",
-        correct: (d, r) => `正解！ DNAの「${d}」には mRNAの「${r}」が結合します。`,
-        wrongA: "ヒント: RNAにはT（チミン）がありません。DNAの「A」には「U（ウラシル）」が結合します！",
-        wrong: (d, r) => `おしい！ DNAの「${d}」に相補的な塩基は「${r}」です。`,
-        complete: "転写完了！ mRNAが合成されました。次はリボソームで翻訳（Translation）へ進みます！",
-        resetBtn: "新しいDNA配列でやり直す",
-        names: { A: "アデニン", U: "ウラシル", C: "シトシン", G: "グアニン" }
-      },
-      en: {
-        title: "DNA Transcription",
-        subtitle: "Match each DNA template base with its complementary mRNA base",
-        langBtn: "日本語",
-        ruleText: "Rule: A → U / T → A / C → G / G → C",
-        dnaLabel: "DNA (Template Strand)",
-        mrnaLabel: "mRNA (Synthesizing)",
-        prompt: "Tap the mRNA base that pairs with the highlighted DNA base.",
-        correct: (d, r) => `Correct! DNA "${d}" pairs with mRNA "${r}".`,
+        correct: (d, r) => `正解！ DNAの「${d}」には mRNAの「${r}」が結合します。`, wrongA: "ヒント: RNAにはT（チミン）がありません。DNAの「A」には「U（ウラシル）」が結合します！", wrong: (d, r) => `おしい！ DNAの「${d}」に相補的な塩基は「${r}」です。`, complete: "転写完了！ mRNAが合成されました。", resetBtn: "新しいDNA配列でやり直す", names: { A: "アデニン", U: "ウラシル", C: "シトシン", G: "グアニン" } }, en: { title: "DNA Transcription", subtitle: "Match each DNA template base with its complementary mRNA base", langBtn: "日本語", ruleText: "Rule: A → U / T → A / C → G / G → C", dnaLabel: "DNA (Template Strand)", mrnaLabel: "mRNA (Synthesizing)", prompt: "Tap the mRNA base that pairs with the highlighted DNA base.", correct: (d, r) => `Correct! DNA "${d}" pairs with mRNA "${r}".`,
         wrongA: 'Hint: RNA uses Uracil (U) instead of Thymine (T). DNA "A" pairs with "U"!',
         wrong: (d, r) => `Try again! DNA "${d}" pairs with mRNA "${r}".`,
-        complete: "Transcription complete! Your mRNA strand is ready for Translation at the ribosome!",
+        complete: "Transcription complete! Your mRNA strand is ready!",
         resetBtn: "New DNA Sequence",
         names: { A: "Adenine", U: "Uracil", C: "Cytosine", G: "Guanine" }
       }
+    };
+
+    const COLORS = {
+      A: "#ef4444",
+      T: "#3b82f6",
+      U: "#f59e0b",
+      C: "#10b981",
+      G: "#8b5cf6"
     };
 
     const PAIR = { A: "U", T: "A", C: "G", G: "C" };
     const DNA_BASES = ["A", "T", "C", "G"];
     const LENGTH = 9;
 
+    function getDnaPath(base) {
+      switch (base) {
+        case "A":
+          return { d: "M 4,0 L 56,0 L 56,72 L 45,72 C 45,86 38,90 30,90 C 22,90 15,86 15,72 L 4,72 Z", ty: 44 };
+        case "T":
+          return { d: "M 4,0 L 56,0 L 56,66 L 45,66 C 45,52 38,48 30,48 C 22,48 15,52 15,66 L 4,66 Z", ty: 32 };
+        case "G":
+          return { d: "M 4,0 L 56,0 L 56,72 L 42,72 L 42,88 L 18,88 L 18,72 L 4,72 Z", ty: 44 };
+        case "C":
+          return { d: "M 4,0 L 56,0 L 56,66 L 42,66 L 42,50 L 18,50 L 18,66 L 4,66 Z", ty: 32 };
+      }
+    }
+
+    function getMrnaPath(base) {
+      switch (base) {
+        case "A":
+          return { d: "M 4,140 L 56,140 L 56,68 L 45,68 C 45,54 38,50 30,50 C 22,50 15,54 15,68 L 4,68 Z", ty: 108 };
+        case "U":
+          return { d: "M 4,140 L 56,140 L 56,74 L 45,74 C 45,88 38,92 30,92 C 22,92 15,88 15,74 L 4,74 Z", ty: 120 };
+        case "G":
+          return { d: "M 4,140 L 56,140 L 56,68 L 42,68 L 42,52 L 18,52 L 18,68 L 4,68 Z", ty: 108 };
+        case "C":
+          return { d: "M 4,140 L 56,140 L 56,74 L 42,74 L 42,90 L 18,90 L 18,74 L 4,74 Z", ty: 120 };
+      }
+    }
+
     let lang = "ja";
     let dna = [];
     let mrna = [];
     let currentIndex = 0;
 
-    const el = {
-      title: document.getElementById("title"),
-      subtitle: document.getElementById("subtitle"),
-      langBtn: document.getElementById("langBtn"),
-      ruleText: document.getElementById("ruleText"),
-      progressBadge: document.getElementById("progressBadge"),
-      dnaLabel: document.getElementById("dnaLabel"),
-      mrnaLabel: document.getElementById("mrnaLabel"),
-      dnaStrand: document.getElementById("dnaStrand"),
-      mrnaStrand: document.getElementById("mrnaStrand"),
-      feedback: document.getElementById("feedback"),
-      resetBtn: document.getElementById("resetBtn"),
-      buttons: document.querySelectorAll(".choice-btn"),
-      nameA: document.getElementById("nameA"),
-      nameU: document.getElementById("nameU"),
-      nameC: document.getElementById("nameC"),
-      nameG: document.getElementById("nameG")
-    };
+    const $ = (id) => document.getElementById(id);
+    const buttons = document.querySelectorAll(".choice-btn");
 
     function generateSequence() {
       dna = ["T", "A", "C"];
@@ -374,23 +418,24 @@
     }
 
     function setFeedback(msg, type) {
-      el.feedback.textContent = msg;
-      el.feedback.className = "feedback" + (type ? " " + type : "");
+      const box = $("feedback");
+      box.textContent = msg;
+      box.className = "feedback" + (type ? " " + type : "");
     }
 
     function updateTexts() {
       const t = TEXT[lang];
-      el.title.textContent = t.title;
-      el.subtitle.textContent = t.subtitle;
-      el.langBtn.textContent = t.langBtn;
-      el.ruleText.textContent = t.ruleText;
-      el.dnaLabel.textContent = t.dnaLabel;
-      el.mrnaLabel.textContent = t.mrnaLabel;
-      el.resetBtn.textContent = t.resetBtn;
-      el.nameA.textContent = t.names.A;
-      el.nameU.textContent = t.names.U;
-      el.nameC.textContent = t.names.C;
-      el.nameG.textContent = t.names.G;
+      $("title").textContent = t.title;
+      $("subtitle").textContent = t.subtitle;
+      $("langBtn").textContent = t.langBtn;
+      $("ruleText").textContent = t.ruleText;
+      $("dnaLabel").textContent = t.dnaLabel;
+      $("mrnaLabel").textContent = t.mrnaLabel;
+      $("resetBtn").textContent = t.resetBtn;
+      $("nameA").textContent = t.names.A;
+      $("nameU").textContent = t.names.U;
+      $("nameC").textContent = t.names.C;
+      $("nameG").textContent = t.names.G;
       if (currentIndex === LENGTH) {
         setFeedback(t.complete, "success");
       } else if (currentIndex === 0) {
@@ -398,73 +443,23 @@
       }
     }
 
-    function render() {
-      el.progressBadge.textContent = `${currentIndex} / ${LENGTH}`;
-      el.dnaStrand.innerHTML = "";
-      el.mrnaStrand.innerHTML = "";
+    function render(popIdx = -1) {
+      $("progressBadge").textContent = `${currentIndex} /${LENGTH}`;
+      const grid = $("pairsGrid");
+      grid.innerHTML = "";
 
-      dna.forEach((b, i) => {
-        const div = document.createElement("div");
-        div.className = `base ${b}` + (i === currentIndex ? " dna-active" : "");
-        div.textContent = b;
-        el.dnaStrand.appendChild(div);
-      });
+      for (let i = 0; i < LENGTH; i++) {
+        const col = document.createElement("div");
+        col.className = "pair-col" + (i === currentIndex ? " active-col" : "");
 
-      mrna.forEach((b, i) => {
-        const div = document.createElement("div");
-        if (b) {
-          div.className = `base ${b} pop`;
-          div.textContent = b;
-        } else if (i === currentIndex) {
-          div.className = "base active";
-          div.textContent = "?";
-        } else {
-          div.className = "base empty";
-          div.textContent = "·";
-        }
-        el.mrnaStrand.appendChild(div);
-      });
+        const dBase = dna[i];
+        const mBase = mrna[i];
+        const dShape = getDnaPath(dBase);
 
-      const finished = currentIndex >= LENGTH;
-      el.buttons.forEach(btn => btn.disabled = finished);
-    }
-
-    el.buttons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (currentIndex >= LENGTH) return;
-        const chosen = btn.dataset.base;
-        const targetDna = dna[currentIndex];
-        const expected = PAIR[targetDna];
-        const t = TEXT[lang];
-
-        if (chosen === expected) {
-          mrna[currentIndex] = chosen;
-          currentIndex++;
-          if (currentIndex === LENGTH) {
-            setFeedback(t.complete, "success");
-          } else {
-            setFeedback(t.correct(targetDna, expected), "success");
-          }
-          render();
-        } else {
-          if (targetDna === "A") {
-            setFeedback(t.wrongA, "error");
-          } else {
-            setFeedback(t.wrong(targetDna, expected), "error");
-          }
-        }
-      });
-    });
-
-    el.langBtn.addEventListener("click", () => {
-      lang = lang === "ja" ? "en" : "ja";
-      updateTexts();
-    });
-
-    el.resetBtn.addEventListener("click", generateSequence);
-
-    updateTexts();
-    generateSequence();
-  </script>
-</body>
-</html>
+        let mrnaSvg = "";
+        if (mBase) {
+          const mShape = getMrnaPath(mBase);
+          const popClass = i === popIdx ? ' class="mrna-pop"' : "";
+          mrnaSvg = `
+            <g${popClass}>
+              <path d="${mShape.d}" fill="${COLORS

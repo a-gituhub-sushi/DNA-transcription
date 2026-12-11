@@ -203,6 +203,7 @@ h1 { font-size: 1.45rem; font-weight: 800; }
 <script>
 const COLORS = { A: "#ef4444", T: "#3b82f6", U: "#f59e0b", C: "#10b981", G: "#8b5cf6" };
 const PAIR = { A: "U", T: "A", C: "G", G: "C" };
+const DNA_PAIR = { A: "T", T: "A", C: "G", G: "C" };
 const BASES = ["A", "T", "C", "G"];
 const LENGTH = 9;
 
@@ -255,6 +256,19 @@ function render() {
     grid.appendChild(col);
   }
   document.querySelectorAll(".choice-btn").forEach(b => b.classList.toggle("disabled", idx >= LENGTH));
+
+  const bottom = document.getElementById("dnaBottom");
+  if (bottom) {
+    bottom.innerHTML = "";
+    for (let i = 0; i < LENGTH; i++) {
+      const b = DNA_PAIR[dna[i]];
+      const isLong = (b === "A" || b === "G");
+      const y = isLong ? 8 : 34;
+      const h = isLong ? 72 : 46;
+      const ty = isLong ? 52 : 64;
+      bottom.innerHTML += `<div style="height:80px;"><svg class="pair-svg" viewBox="0 0 60 80" preserveAspectRatio="none"><rect x="4" y="${y}" width="52" height="${h}" fill="${COLORS[b]}"/><text x="30" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text></svg></div>`;
+    }
+  }
 }
 
 function isOverTarget(x, y) {

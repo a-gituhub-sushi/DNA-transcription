@@ -22,10 +22,7 @@ body {
   align-items: center;
   padding: 16px 12px 32px;
 }
-.app {
-  width: 100%;
-  max-width: 820px;
-}
+.app { width: 100%; max-width: 820px; }
 .card {
   background: #fff;
   border: 1px solid #e2e8f0;
@@ -33,32 +30,114 @@ body {
   padding: 18px;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
-#introScreen {
+#promoScreen, #introScreen {
   text-align: center;
-  padding: 46px 20px;
+  padding: 32px 20px;
 }
-#introScreen h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 14px; }
-#introScreen p { font-size: 1.05rem; font-weight: 600; color: #334155; line-height: 1.6; margin-bottom: 26px; }
+#introScreen, #gameScreen { display: none; }
+h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 12px; }
+.lead { font-size: 1rem; font-weight: 600; color: #334155; line-height: 1.6; margin-bottom: 20px; }
+.promo-stage {
+  position: relative;
+  height: 210px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.promo-dna-line {
+  position: absolute;
+  bottom: 42px;
+  left: 16px;
+  right: 16px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  background: repeating-linear-gradient(90deg, #94a3b8 0 6px, transparent 6px 12px);
+  border-top: 6px solid #1e293b;
+  border-bottom: 6px solid #1e293b;
+  border-radius: 6px;
+}
+.promo-region {
+  position: absolute;
+  left: 24%;
+  width: 24%;
+  top: -8px;
+  bottom: -8px;
+  background: rgba(245, 158, 11, 0.25);
+  border: 2.5px solid #f59e0b;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.promo-region span {
+  position: absolute;
+  bottom: -24px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #d97706;
+  white-space: nowrap;
+}
+.promo-poly {
+  position: absolute;
+  left: 36%;
+  top: 12px;
+  width: 110px;
+  height: 92px;
+  transform: translateX(-50%);
+  transition: transform 1.2s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.promo-poly.bound { transform: translate(-50%, 96px); }
+.promo-poly span {
+  position: relative;
+  z-index: 2;
+  background: #9333ea;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
 .ok-btn {
   background: #2563eb;
   color: #fff;
   border: none;
   border-radius: 999px;
-  padding: 14px 44px;
-  font-size: 1.1rem;
+  padding: 13px 40px;
+  font-size: 1.05rem;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 .ok-btn:active { transform: scale(0.95); }
-#gameScreen { display: none; }
 .header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 10px;
 }
 .header-row h2 { font-size: 1.25rem; font-weight: 800; }
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.line-swatch { width: 22px; height: 6px; border-radius: 999px; display: inline-block; }
+.line-dna { background: #1e293b; }
+.line-mrna { background: #2563eb; }
 .badge {
   background: #eff6ff;
   color: #2563eb;
@@ -67,7 +146,7 @@ body {
   border-radius: 999px;
   font-size: 0.88rem;
 }
-.stage {
+  .stage {
   position: relative;
   height: 270px;
   background: #f8fafc;
@@ -89,7 +168,7 @@ body {
   z-index: 8;
   pointer-events: none;
 }
-  .polymerase {
+.polymerase {
   position: absolute;
   top: 52%;
   left: 50%;
@@ -140,10 +219,7 @@ body {
   pointer-events: none;
   transition: opacity 0.4s;
 }
-.target-guide.hover {
-  border-color: #2563eb;
-  background: rgba(37, 99, 235, 0.2);
-}
+.target-guide.hover { border-color: #2563eb; background: rgba(37, 99, 235, 0.2); }
 .conveyor {
   position: absolute;
   top: 0;
@@ -153,23 +229,10 @@ body {
   z-index: 5;
   transition: transform 0.9s ease-in-out;
 }
-.col {
-  position: relative;
-  width: 56px;
-  height: 100%;
-  flex-shrink: 0;
-}
-.top-dna {
-  position: absolute;
-  top: 26px;
-  left: 0;
-  width: 100%;
-}
-.dna-bar {
-  height: 8px;
-  width: 100%;
-  background: #64748b;
-}
+.col { position: relative; width: 56px; height: 100%; flex-shrink: 0; }
+.col.pad-col { opacity: 0.32; }
+.top-dna { position: absolute; top: 26px; left: 0; width: 100%; }
+.dna-bar { height: 8px; width: 100%; background: #1e293b; }
 .bot-dna {
   position: absolute;
   top: 34px;
@@ -178,9 +241,7 @@ body {
   height: 94px;
   transition: transform 0.9s ease-in-out;
 }
-.bot-dna.open {
-  transform: translateY(112px);
-}
+.bot-dna.open { transform: translateY(112px); }
 .mrna-slot {
   position: absolute;
   top: 34px;
@@ -195,12 +256,9 @@ body {
   left: 0;
   height: 8px;
   width: 100%;
-  background: #3b82f6;
+  background: #2563eb;
 }
-.base-svg {
-  width: 100%;
-  display: block;
-}
+.base-svg { width: 100%; display: block; }
 .feedback {
   min-height: 44px;
   border-radius: 12px;
@@ -262,15 +320,47 @@ body {
 </head>
 <body>
 <div class="app">
+  <div class="card" id="promoScreen">
+    <h1>DNAの転写</h1>
+    <p class="lead" id="promoMsg">まず、RNAポリメラーゼがDNAの「プロモーター領域」に結合します。</p>
+    <div class="promo-stage">
+      <div class="promo-poly" id="promoPoly">
+        <svg class="poly-svg" viewBox="0 0 220 200" style="opacity:0.8;">
+          <defs>
+            <radialGradient id="pb1" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#f9a8d4"/><stop offset="60%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/>
+            </radialGradient>
+            <radialGradient id="pb2" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#fbcfe8"/><stop offset="55%" stop-color="#e879f9"/><stop offset="100%" stop-color="#9333ea"/>
+            </radialGradient>
+          </defs>
+          <circle cx="70" cy="48" r="34" fill="url(#pb1)"/><circle cx="112" cy="36" r="32" fill="url(#pb2)"/><circle cx="154" cy="52" r="34" fill="url(#pb1)"/>
+          <circle cx="44" cy="94" r="34" fill="url(#pb2)"/><circle cx="88" cy="84" r="38" fill="url(#pb1)"/><circle cx="136" cy="86" r="38" fill="url(#pb2)"/><circle cx="178" cy="98" r="32" fill="url(#pb1)"/>
+          <circle cx="62" cy="140" r="34" fill="url(#pb1)"/><circle cx="110" cy="146" r="38" fill="url(#pb2)"/><circle cx="158" cy="142" r="34" fill="url(#pb1)"/>
+        </svg>
+        <span>RNAポリメラーゼ</span>
+      </div>
+      <div class="promo-dna-line">
+        <div class="promo-region"><span>プロモーター領域</span></div>
+      </div>
+    </div>
+    <button class="ok-btn" id="bindBtn">結合させる</button>
+    <button class="ok-btn" id="toIntroBtn" style="display:none;">次へ</button>
+  </div>
+
   <div class="card" id="introScreen">
     <h1>DNAの転写</h1>
-    <p>RNAポリメラーゼがDNAをほどきながら進みます。<br>塩基をドラッグしてほどかれたDNAにくっつけよう！</p>
+    <p class="lead">RNAポリメラーゼがDNAをほどきながら進みます。<br>塩基をドラッグしてほどかれたDNAにくっつけよう！</p>
     <button class="ok-btn" id="okBtn">OK!</button>
   </div>
 
   <div class="card" id="gameScreen">
     <div class="header-row">
       <h2>DNAの転写</h2>
+      <div class="legend">
+        <span class="legend-item"><span class="line-swatch line-dna"></span>DNA</span>
+        <span class="legend-item"><span class="line-swatch line-mrna"></span>mRNA</span>
+      </div>
       <span class="badge" id="progress">0 / 15</span>
     </div>
 
@@ -283,28 +373,16 @@ body {
         <svg class="poly-svg" viewBox="0 0 220 200">
           <defs>
             <radialGradient id="b1" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#f9a8d4"/>
-              <stop offset="60%" stop-color="#c084fc"/>
-              <stop offset="100%" stop-color="#7e22ce"/>
+              <stop offset="0%" stop-color="#f9a8d4"/><stop offset="60%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/>
             </radialGradient>
             <radialGradient id="b2" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#fbcfe8"/>
-              <stop offset="55%" stop-color="#e879f9"/>
-              <stop offset="100%" stop-color="#9333ea"/>
+              <stop offset="0%" stop-color="#fbcfe8"/><stop offset="55%" stop-color="#e879f9"/><stop offset="100%" stop-color="#9333ea"/>
             </radialGradient>
           </defs>
-          <circle cx="70" cy="48" r="34" fill="url(#b1)"/>
-          <circle cx="112" cy="36" r="32" fill="url(#b2)"/>
-          <circle cx="154" cy="52" r="34" fill="url(#b1)"/>
-          <circle cx="44" cy="94" r="34" fill="url(#b2)"/>
-          <circle cx="88" cy="84" r="38" fill="url(#b1)"/>
-          <circle cx="136" cy="86" r="38" fill="url(#b2)"/>
-          <circle cx="178" cy="98" r="32" fill="url(#b1)"/>
-          <circle cx="62" cy="140" r="34" fill="url(#b1)"/>
-          <circle cx="110" cy="146" r="38" fill="url(#b2)"/>
-          <circle cx="158" cy="142" r="34" fill="url(#b1)"/>
-          <circle cx="86" cy="168" r="24" fill="url(#b2)"/>
-          <circle cx="134" cy="168" r="24" fill="url(#b1)"/>
+          <circle cx="70" cy="48" r="34" fill="url(#b1)"/><circle cx="112" cy="36" r="32" fill="url(#b2)"/><circle cx="154" cy="52" r="34" fill="url(#b1)"/>
+          <circle cx="44" cy="94" r="34" fill="url(#b2)"/><circle cx="88" cy="84" r="38" fill="url(#b1)"/><circle cx="136" cy="86" r="38" fill="url(#b2)"/><circle cx="178" cy="98" r="32" fill="url(#b1)"/>
+          <circle cx="62" cy="140" r="34" fill="url(#b1)"/><circle cx="110" cy="146" r="38" fill="url(#b2)"/><circle cx="158" cy="142" r="34" fill="url(#b1)"/>
+          <circle cx="86" cy="168" r="24" fill="url(#b2)"/><circle cx="134" cy="168" r="24" fill="url(#b1)"/>
         </svg>
         <span>RNAポリメラーゼ</span>
       </div>
@@ -315,30 +393,10 @@ body {
     <div class="feedback" id="feedback"></div>
 
     <div class="controls">
-      <button class="choice-btn" data-base="A">
-        <svg class="choice-svg" viewBox="0 0 80 100">
-          <path d="M 10,96 L 70,96 L 70,12 L 10,12 Z" fill="#ef4444"/>
-          <text x="40" y="64" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">A</text>
-        </svg>
-      </button>
-      <button class="choice-btn" data-base="U">
-        <svg class="choice-svg" viewBox="0 0 80 100">
-          <path d="M 10,96 L 70,96 L 70,40 L 10,40 Z" fill="#f59e0b"/>
-          <text x="40" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">U</text>
-        </svg>
-      </button>
-      <button class="choice-btn" data-base="C">
-        <svg class="choice-svg" viewBox="0 0 80 100">
-          <path d="M 10,96 L 70,96 L 70,40 L 10,40 Z" fill="#10b981"/>
-          <text x="40" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">C</text>
-        </svg>
-      </button>
-      <button class="choice-btn" data-base="G">
-        <svg class="choice-svg" viewBox="0 0 80 100">
-          <path d="M 10,96 L 70,96 L 70,12 L 10,12 Z" fill="#8b5cf6"/>
-          <text x="40" y="64" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">G</text>
-        </svg>
-      </button>
+      <button class="choice-btn" data-base="A"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,12 L 10,12 Z" fill="#ef4444"/><text x="40" y="64" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">A</text></svg></button>
+      <button class="choice-btn" data-base="U"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,40 L 10,40 Z" fill="#f59e0b"/><text x="40" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">U</text></svg></button>
+      <button class="choice-btn" data-base="C"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,40 L 10,40 Z" fill="#10b981"/><text x="40" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">C</text></svg></button>
+      <button class="choice-btn" data-base="G"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,12 L 10,12 Z" fill="#8b5cf6"/><text x="40" y="64" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">G</text></svg></button>
     </div>
 
     <div class="actions">
@@ -352,6 +410,7 @@ const PAIR = { A: "U", T: "A", C: "G", G: "C" };
 const DNA_PAIR = { A: "T", T: "A", C: "G", G: "C" };
 const BASES = ["A", "T", "C", "G"];
 const LENGTH = 15;
+const PAD = 4;
 const COL_W = 56;
 
 let dna = [], mrna = [], idx = 0;
@@ -363,32 +422,38 @@ function setMsg(msg, type) {
   f.className = "feedback" + (type ? " " + type : "");
 }
 
-function makeTopSvg(b) {
+function makeTopSvg(b, showText) {
   const isLong = (b === "A" || b === "G");
   const h = isLong ? 52 : 34, ty = isLong ? 33 : 24;
-  return `<svg class="base-svg" viewBox="0 0 56 54" height="54"><rect x="4" y="0" width="48" height="${h}" fill="${COLORS[b]}"/><text x="28" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text></svg>`;
+  const txt = showText ? `<text x="28" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text>` : "";
+  return `<svg class="base-svg" viewBox="0 0 56 54" height="54"><rect x="4" y="0" width="48" height="${h}" fill="${COLORS[b]}"/>${txt}</svg>`;
 }
 
-function makeUpSvg(b) {
+function makeUpSvg(b, showText) {
   const isLong = (b === "A" || b === "G");
   const h = isLong ? 52 : 34, y = 86 - h, ty = y + h / 2 + 7;
-  return `<svg class="base-svg" viewBox="0 0 56 86" height="86"><rect x="4" y="${y}" width="48" height="${h}" fill="${COLORS[b]}"/><text x="28" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text></svg>`;
+  const txt = showText ? `<text x="28" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text>` : "";
+  return `<svg class="base-svg" viewBox="0 0 56 86" height="86"><rect x="4" y="${y}" width="48" height="${h}" fill="${COLORS[b]}"/>${txt}</svg>`;
 }
 
 function buildTrack() {
   const conv = document.getElementById("conveyor");
   conv.innerHTML = "";
-  for (let i = 0; i < LENGTH; i++) {
+  for (let i = -PAD; i < LENGTH + PAD; i++) {
     const col = document.createElement("div");
-    col.className = "col";
+    const isPad = (i < 0 || i >= LENGTH);
+    col.className = "col" + (isPad ? " pad-col" : "");
+    const b = isPad ? BASES[(i + 10) % 4] : dna[i];
+    const mHtml = isPad ? "" : `<div class="mrna-slot" id="mrna-${i}"></div>`;
+    const botId = isPad ? "" : `id="bot-${i}"`;
     col.innerHTML = `
       <div class="top-dna">
         <div class="dna-bar"></div>
-        ${makeTopSvg(dna[i])}
+        ${makeTopSvg(b, !isPad)}
       </div>
-      <div class="mrna-slot" id="mrna-${i}"></div>
-      <div class="bot-dna" id="bot-${i}">
-        ${makeUpSvg(DNA_PAIR[dna[i]])}
+      ${mHtml}
+      <div class="bot-dna" ${botId}>
+        ${makeUpSvg(DNA_PAIR[b], !isPad)}
         <div class="dna-bar"></div>
       </div>
     `;
@@ -400,7 +465,7 @@ function updateView() {
   document.getElementById("progress").textContent = idx + " / " + LENGTH;
   const done = idx >= LENGTH;
   const centerIdx = done ? LENGTH - 1 : idx;
-  document.getElementById("conveyor").style.transform = `translateX(${-(centerIdx * COL_W + COL_W / 2)}px)`;
+  document.getElementById("conveyor").style.transform = `translateX(${-((centerIdx + PAD) * COL_W + COL_W / 2)}px)`;
   document.getElementById("polymerase").classList.toggle("done", done);
   document.getElementById("targetGuide").style.opacity = done ? "0" : "1";
   document.querySelectorAll(".choice-btn").forEach(b => b.classList.toggle("disabled", done));
@@ -413,7 +478,7 @@ function updateView() {
     const mSlot = document.getElementById(`mrna-${i}`);
     if (mrna[i]) {
       if (!mSlot.innerHTML) {
-        mSlot.innerHTML = makeUpSvg(mrna[i]) + `<div class="mrna-bar"></div>`;
+        mSlot.innerHTML = makeUpSvg(mrna[i], true) + `<div class="mrna-bar"></div>`;
       }
       if (done) {
         mSlot.style.transform = "translateY(112px)";
@@ -488,6 +553,21 @@ window.addEventListener("pointerup", e => {
     }
   }
   dragBase = null;
+});
+
+document.getElementById("bindBtn").addEventListener("click", () => {
+  document.getElementById("promoPoly").classList.add("bound");
+  document.getElementById("bindBtn").style.display = "none";
+  document.getElementById("promoMsg").textContent = "プロモーター領域に結合しています…";
+  setTimeout(() => {
+    document.getElementById("promoMsg").textContent = "結合しました！ここから転写が始まります。";
+    document.getElementById("toIntroBtn").style.display = "inline-block";
+  }, 1200);
+});
+
+document.getElementById("toIntroBtn").addEventListener("click", () => {
+  document.getElementById("promoScreen").style.display = "none";
+  document.getElementById("introScreen").style.display = "block";
 });
 
 document.getElementById("okBtn").addEventListener("click", () => {

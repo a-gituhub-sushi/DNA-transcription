@@ -19,6 +19,7 @@ body {
   min-height: 100vh;
   display: flex;
   justify-content: center;
+  align-items: center;
   padding: 20px 14px 40px;
 }
 .app {
@@ -28,29 +29,55 @@ body {
   flex-direction: column;
   gap: 14px;
 }
-h1 { font-size: 1.45rem; font-weight: 800; }
-.sub { font-size: 0.9rem; color: #64748b; margin-top: 2px; }
 .card {
   background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 18px;
-  padding: 18px;
+  padding: 20px;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
-.rule-bar {
+#introScreen {
+  text-align: center;
+  padding: 48px 24px;
+}
+#introScreen h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+#introScreen p {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 28px;
+}
+.ok-btn {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 44px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+.ok-btn:active { transform: scale(0.95); }
+#gameScreen { display: none; }
+.header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.88rem;
-  color: #64748b;
   margin-bottom: 12px;
 }
+.header-row h2 { font-size: 1.3rem; font-weight: 800; }
 .badge {
   background: #eff6ff;
   color: #2563eb;
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
+  font-size: 0.88rem;
 }
 .strand-label {
   font-size: 0.8rem;
@@ -61,6 +88,7 @@ h1 { font-size: 1.45rem; font-weight: 800; }
   margin: 4px 0;
 }
 .helix-stage {
+  position: relative;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
@@ -75,10 +103,40 @@ h1 { font-size: 1.45rem; font-weight: 800; }
   grid-template-columns: repeat(9, 1fr);
   gap: 5px;
 }
-.pair-col { position: relative; height: 145px; border-radius: 10px; transition: background 0.15s; }
-.pair-col.active-col { background: rgba(37, 99, 235, 0.08); box-shadow: inset 0 0 0 2px #2563eb; }
-.pair-col.drop-hover { background: rgba(37, 99, 235, 0.22); box-shadow: inset 0 0 0 3px #1d4ed8; }
+.pair-col { position: relative; height: 145px; }
 .pair-svg { width: 100%; height: 100%; display: block; }
+.polymerase {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 68px;
+  height: 158px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 30% 30%, rgba(236, 72, 153, 0.32), rgba(168, 85, 247, 0.22));
+  border: 2.5px solid rgba(168, 85, 247, 0.75);
+  border-radius: 34px;
+  pointer-events: none;
+  z-index: 5;
+  transition: left 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), transform 0.18s ease, opacity 0.35s ease;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+.polymerase span {
+  background: #9333ea;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.polymerase.hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  border-color: #9333ea;
+}
+.polymerase.done { opacity: 0; }
 .feedback {
   min-height: 44px;
   border-radius: 12px;
@@ -96,7 +154,7 @@ h1 { font-size: 1.45rem; font-weight: 800; }
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 16px;
   align-items: end;
 }
 .choice-btn {
@@ -108,11 +166,10 @@ h1 { font-size: 1.45rem; font-weight: 800; }
   display: flex;
   justify-content: center;
 }
-.choice-btn:active { cursor: grabbing; }
 .choice-btn.disabled { opacity: 0.35; pointer-events: none; }
 .choice-svg {
   width: 100%;
-  max-width: 100px;
+  max-width: 96px;
   height: 92px;
   display: block;
   filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.15));
@@ -121,12 +178,12 @@ h1 { font-size: 1.45rem; font-weight: 800; }
   position: fixed;
   pointer-events: none;
   z-index: 9999;
-  width: 76px;
+  width: 72px;
   height: 92px;
   transform: translate(-50%, -50%) scale(1.08);
   filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.28));
 }
-.actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+.actions { display: flex; justify-content: flex-end; margin-top: 14px; }
 .reset-btn {
   background: #e2e8f0;
   color: #1e293b;
@@ -141,19 +198,21 @@ h1 { font-size: 1.45rem; font-weight: 800; }
 </head>
 <body>
 <div class="app">
-  <div>
+  <div class="card" id="introScreen">
     <h1>DNAの転写</h1>
-    <p class="sub">下の塩基をドラッグして、光っている枠に繋げよう</p>
+    <p>塩基をドラッグしてほどかれたDNAにくっつけよう</p>
+    <button class="ok-btn" id="okBtn">OK!</button>
   </div>
 
-  <div class="card">
-    <div class="rule-bar">
-      <span>ルール: A → U / T → A / C → G / G → C</span>
+  <div class="card" id="gameScreen">
+    <div class="header-row">
+      <h2>DNAの転写</h2>
       <span class="badge" id="progress">0 / 9</span>
     </div>
 
     <div class="strand-label"><span>DNA（鋳型鎖）</span><span>3' ──── 5'</span></div>
-    <div class="helix-stage">
+    <div class="helix-stage" id="helixStage">
+      <div class="polymerase" id="polymerase"><span>RNAポリメラーゼ</span></div>
       <div class="backbone dna-bar"></div>
       <div class="pairs-grid" id="pairsGrid"></div>
       <div class="backbone mrna-bar"></div>
@@ -189,7 +248,7 @@ h1 { font-size: 1.45rem; font-weight: 800; }
       </button>
     </div>
 
-    <div class="strand-label" style="margin-top:18px;"><span>DNA（ほどけたもう片方の鎖）</span><span>5' ──── 3'</span></div>
+    <div class="strand-label" style="margin-top:16px;"><span>DNA（ほどけたもう片方の鎖）</span><span>5' ──── 3'</span></div>
     <div class="helix-stage" style="margin-top:4px;">
       <div class="pairs-grid" id="dnaBottom"></div>
       <div class="backbone dna-bar" style="margin-top:2px;margin-bottom:0;"></div>
@@ -226,12 +285,25 @@ function setMsg(msg, type) {
   f.className = "feedback" + (type ? " " + type : "");
 }
 
+function movePolymerase() {
+  const poly = document.getElementById("polymerase");
+  const stage = document.getElementById("helixStage");
+  if (!poly || !stage) return;
+  if (idx >= LENGTH) { poly.classList.add("done"); return; }
+  poly.classList.remove("done");
+  const target = document.querySelector(".active-col");
+  if (!target) return;
+  const sRect = stage.getBoundingClientRect();
+  const tRect = target.getBoundingClientRect();
+  poly.style.left = (tRect.left - sRect.left + tRect.width / 2) + "px";
+}
+
 function init() {
   dna = ["T", "A", "C"];
   for (let i = 3; i < LENGTH; i++) dna.push(BASES[Math.floor(Math.random() * 4)]);
   mrna = Array(LENGTH).fill("");
   idx = 0;
-  setMsg("下の塩基をドラッグして、青い枠（?）のところに繋げてください。", "");
+  setMsg("塩基をドラッグして、RNAポリメラーゼのところへ運ぼう。", "");
   render();
 }
 
@@ -247,10 +319,6 @@ function render() {
     if (mrna[i]) {
       const m = getMrnaPath(mrna[i]);
       mSvg = `<path d="${m.d}" fill="${COLORS[mrna[i]]}"/><text x="30" y="${m.ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${mrna[i]}</text>`;
-    } else if (i === idx) {
-      mSvg = `<rect x="6" y="96" width="48" height="42" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5 4"/><text x="30" y="124" text-anchor="middle" fill="#2563eb" font-size="20" font-weight="800">?</text>`;
-    } else {
-      mSvg = `<rect x="6" y="98" width="48" height="40" rx="8" fill="#e2e8f0" opacity="0.6"/><text x="30" y="124" text-anchor="middle" fill="#94a3b8" font-size="18" font-weight="800">·</text>`;
     }
     col.innerHTML = `<svg class="pair-svg" viewBox="0 0 60 140" preserveAspectRatio="none"><path d="${d.d}" fill="${COLORS[dna[i]]}"/><text x="30" y="${d.ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${dna[i]}</text>${mSvg}</svg>`;
     grid.appendChild(col);
@@ -258,17 +326,14 @@ function render() {
   document.querySelectorAll(".choice-btn").forEach(b => b.classList.toggle("disabled", idx >= LENGTH));
 
   const bottom = document.getElementById("dnaBottom");
-  if (bottom) {
-    bottom.innerHTML = "";
-    for (let i = 0; i < LENGTH; i++) {
-      const b = DNA_PAIR[dna[i]];
-      const isLong = (b === "A" || b === "G");
-      const y = isLong ? 8 : 34;
-      const h = isLong ? 72 : 46;
-      const ty = isLong ? 52 : 64;
-      bottom.innerHTML += `<div style="height:80px;"><svg class="pair-svg" viewBox="0 0 60 80" preserveAspectRatio="none"><rect x="4" y="${y}" width="52" height="${h}" fill="${COLORS[b]}"/><text x="30" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text></svg></div>`;
-    }
+  bottom.innerHTML = "";
+  for (let i = 0; i < LENGTH; i++) {
+    const b = DNA_PAIR[dna[i]];
+    const isLong = (b === "A" || b === "G");
+    const y = isLong ? 8 : 34, h = isLong ? 72 : 46, ty = isLong ? 52 : 64;
+    bottom.innerHTML += `<div style="height:80px;"><svg class="pair-svg" viewBox="0 0 60 80" preserveAspectRatio="none"><rect x="4" y="${y}" width="52" height="${h}" fill="${COLORS[b]}"/><text x="30" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text></svg></div>`;
   }
+  requestAnimationFrame(movePolymerase);
 }
 
 function isOverTarget(x, y) {
@@ -295,15 +360,13 @@ window.addEventListener("pointermove", e => {
   if (!ghost) return;
   ghost.style.left = e.clientX + "px";
   ghost.style.top = e.clientY + "px";
-  const target = document.querySelector(".active-col");
-  if (target) target.classList.toggle("drop-hover", isOverTarget(e.clientX, e.clientY));
+  document.getElementById("polymerase").classList.toggle("hover", isOverTarget(e.clientX, e.clientY));
 });
 
 window.addEventListener("pointerup", e => {
   if (!ghost) return;
   const dropped = isOverTarget(e.clientX, e.clientY);
-  const target = document.querySelector(".active-col");
-  if (target) target.classList.remove("drop-hover");
+  document.getElementById("polymerase").classList.remove("hover");
   ghost.remove();
   ghost = null;
 
@@ -312,7 +375,7 @@ window.addEventListener("pointerup", e => {
     if (dragBase === expected) {
       mrna[idx] = dragBase;
       idx++;
-      setMsg(idx === LENGTH ? "転写完了！ mRNAが完成しました！" : `正解！ DNAの「${d}」には mRNAの「${expected}」が結合します。`, "success");
+      setMsg(idx === LENGTH ? "転写完了！ mRNAが完成しました！" : `正解！ DNAの「${d}」に mRNAの「${expected}」が結合しました。`, "success");
       render();
     } else {
       setMsg(d === "A" ? "ヒント: RNAにはTがありません。DNAの「A」には「U」が結合します！" : `おしい！ DNAの「${d}」に合うのは「${expected}」です。`, "error");
@@ -321,6 +384,13 @@ window.addEventListener("pointerup", e => {
   dragBase = null;
 });
 
+document.getElementById("okBtn").addEventListener("click", () => {
+  document.getElementById("introScreen").style.display = "none";
+  document.getElementById("gameScreen").style.display = "block";
+  requestAnimationFrame(movePolymerase);
+});
+
+window.addEventListener("resize", movePolymerase);
 document.getElementById("resetBtn").addEventListener("click", init);
 init();
 </script>

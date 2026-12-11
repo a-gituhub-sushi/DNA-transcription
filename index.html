@@ -36,7 +36,35 @@ body {
   padding: 20px;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
+#unzipScreen {
+  text-align: center;
+  padding: 28px 20px;
+}
+#unzipScreen h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
+#unzipScreen p { font-size: 1rem; font-weight: 600; color: #334155; margin-bottom: 18px; }
+.unzip-stage {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px 10px;
+  height: 270px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.unzip-strand {
+  transition: transform 2.2s ease-in-out;
+}
+#unzipBottomWrap {
+  margin-top: -12px;
+}
+#unzipBottomWrap.unzipped {
+  transform: translateY(96px);
+}
 #introScreen {
+  display: none;
   text-align: center;
   padding: 48px 24px;
 }
@@ -191,6 +219,23 @@ body {
 </head>
 <body>
 <div class="app">
+  <div class="card" id="unzipScreen">
+    <h1>DNAの転写</h1>
+    <p id="unzipMsg">まず、くっついている2本のDNAがほどけます</p>
+    <div class="unzip-stage">
+      <div class="unzip-strand">
+        <div class="backbone dna-bar"></div>
+        <div class="pairs-grid" id="unzipTop"></div>
+      </div>
+      <div class="unzip-strand" id="unzipBottomWrap">
+        <div class="pairs-grid" id="unzipBottom"></div>
+        <div class="backbone dna-bar" style="margin-top:2px;margin-bottom:0;"></div>
+      </div>
+    </div>
+    <button class="ok-btn" id="unzipBtn">DNAをほどく</button>
+    <button class="ok-btn" id="toIntroBtn" style="display:none;">次へ</button>
+  </div>
+
   <div class="card" id="introScreen">
     <h1>DNAの転写</h1>
     <p>塩基をドラッグしてほどかれたDNAにくっつけよう</p>
@@ -324,12 +369,31 @@ function movePolymerase() {
   poly.style.left = (tRect.left - sRect.left + tRect.width / 2) + "px";
 }
 
+function renderUnzip() {
+  const top = document.getElementById("unzipTop");
+  const bot = document.getElementById("unzipBottom");
+  top.innerHTML = "";
+  bot.innerHTML = "";
+  for (let i = 0; i < LENGTH; i++) {
+    const tBase = dna[i];
+    const tLong = (tBase === "A" || tBase === "G");
+    const tH = tLong ? 56 : 34, tTy = tLong ? 34 : 23;
+    top.innerHTML += `<div style="height:66px;"><svg class="pair-svg" viewBox="0 0 60 66" preserveAspectRatio="none"><rect x="4" y="0" width="52" height="${tH}" fill="${COLORS[tBase]}"/><text x="30" y="${tTy}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${tBase}</text></svg></div>`;
+
+    const bBase = DNA_PAIR[tBase];
+    const bLong = (bBase === "A" || bBase === "G");
+    const bY = bLong ? 10 : 32, bH = bLong ? 56 : 34, bTy = bLong ? 44 : 55;
+    bot.innerHTML += `<div style="height:66px;"><svg class="pair-svg" viewBox="0 0 60 66" preserveAspectRatio="none"><rect x="4" y="${bY}" width="52" height="${bH}" fill="${COLORS[bBase]}"/><text x="30" y="${bTy}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${bBase}</text></svg></div>`;
+  }
+}
+
 function init() {
   dna = ["T", "A", "C"];
   for (let i = 3; i < LENGTH; i++) dna.push(BASES[Math.floor(Math.random() * 4)]);
   mrna = Array(LENGTH).fill("");
   idx = 0;
   setMsg("塩基をドラッグして、RNAポリメラーゼのところへ運ぼう。", "");
+  renderUnzip();
   render();
 }
 
@@ -408,6 +472,21 @@ window.addEventListener("pointerup", e => {
     }
   }
   dragBase = null;
+});
+
+document.getElementById("unzipBtn").addEventListener("click", () => {
+  document.getElementById("unzipBottomWrap").classList.add("unzipped");
+  document.getElementById("unzipBtn").style.display = "none";
+  document.getElementById("unzipMsg").textContent = "DNAがほどけています…";
+  setTimeout(() => {
+    document.getElementById("unzipMsg").textContent = "DNAがほどけました！";
+    document.getElementById("toIntroBtn").style.display = "inline-block";
+  }, 2200);
+});
+
+document.getElementById("toIntroBtn").addEventListener("click", () => {
+  document.getElementById("unzipScreen").style.display = "none";
+  document.getElementById("introScreen").style.display = "block";
 });
 
 document.getElementById("okBtn").addEventListener("click", () => {

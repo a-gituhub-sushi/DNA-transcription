@@ -5,350 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DNAの転写</title>
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-  user-select: none;
-  -webkit-user-select: none;
-}
-body {
-  background: #f4f7fb;
-  color: #1e293b;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 16px 12px 32px;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; user-select: none; -webkit-user-select: none; }
+body { background: #f4f7fb; color: #1e293b; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px 12px 32px; }
 .app { width: 100%; max-width: 820px; }
-.card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
-  padding: 18px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-}
-#promoScreen, #introScreen {
-  text-align: center;
-  padding: 32px 20px;
-}
-#introScreen, #gameScreen { display: none; }
-h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 12px; }
-.lead { font-size: 1rem; font-weight: 600; color: #334155; line-height: 1.6; margin-bottom: 20px; }
-.promo-stage {
-  position: relative;
-  height: 210px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  margin-bottom: 20px;
-  overflow: hidden;
-}
-.promo-dna-line {
-  position: absolute;
-  bottom: 42px;
-  left: 16px;
-  right: 16px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  background: repeating-linear-gradient(90deg, #94a3b8 0 6px, transparent 6px 12px);
-  border-top: 6px solid #1e293b;
-  border-bottom: 6px solid #1e293b;
-  border-radius: 6px;
-}
-.promo-region {
-  position: absolute;
-  left: 24%;
-  width: 24%;
-  top: -8px;
-  bottom: -8px;
-  background: rgba(245, 158, 11, 0.25);
-  border: 2.5px solid #f59e0b;
-  border-radius: 8px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.promo-region span {
-  position: absolute;
-  bottom: -24px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #d97706;
-  white-space: nowrap;
-}
-.promo-poly {
-  position: absolute;
-  left: 36%;
-  top: 12px;
-  width: 110px;
-  height: 92px;
-  transform: translateX(-50%);
-  transition: transform 1.2s ease-in-out;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-}
-.promo-poly.bound { transform: translate(-50%, 96px); }
-.promo-poly span {
-  position: relative;
-  z-index: 2;
-  background: #9333ea;
-  color: #fff;
-  font-size: 0.62rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.ok-btn {
-  background: #2563eb;
-  color: #fff;
-  border: none;
-  border-radius: 999px;
-  padding: 13px 40px;
-  font-size: 1.05rem;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.05); }
+.screen-center { text-align: center; padding: 30px 20px; }
+#introScreen, #gameScreen, #endScreen { display: none; }
+h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
+.lead { font-size: 1rem; font-weight: 600; color: #334155; line-height: 1.6; margin-bottom: 18px; }
+.anim-stage { position: relative; height: 210px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 18px; overflow: hidden; }
+.dna-line { position: absolute; bottom: 52px; left: 16px; right: 16px; height: 34px; background: repeating-linear-gradient(90deg, #94a3b8 0 6px, transparent 6px 12px); border-top: 6px solid #1e293b; border-bottom: 6px solid #1e293b; border-radius: 6px; }
+.region { position: absolute; top: -8px; bottom: -8px; border-radius: 8px; display: flex; justify-content: center; }
+.region span { position: absolute; bottom: -24px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+.promo-r { left: 22%; width: 24%; background: rgba(245,158,11,0.25); border: 2.5px solid #f59e0b; }
+.promo-r span { color: #d97706; }
+.term-r { left: 56%; width: 24%; background: rgba(239,68,68,0.2); border: 2.5px solid #ef4444; }
+.term-r span { color: #dc2626; }
+.mini-poly { position: absolute; width: 110px; height: 92px; transform: translateX(-50%); transition: transform 1.2s ease-in-out, opacity 1.2s ease; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.mini-poly span, .polymerase span { position: relative; z-index: 3; background: #9333ea; color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+#promoPoly { left: 34%; top: 10px; }
+#promoPoly.bound { transform: translate(-50%, 88px); }
+#endPoly { left: 68%; top: 98px; }
+#endPoly.detached { transform: translate(-50%, -88px); opacity: 0.35; }
+.end-mrna { position: absolute; left: 22%; width: 46%; bottom: 42px; height: 8px; background: #2563eb; border-radius: 999px; transition: transform 1.2s ease-in-out; }
+.end-mrna::after { content: "mRNA"; position: absolute; left: 0; top: 10px; font-size: 0.7rem; font-weight: 800; color: #2563eb; }
+.end-mrna.detached { transform: translateY(28px); }
+.ok-btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 12px 38px; font-size: 1.02rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
 .ok-btn:active { transform: scale(0.95); }
-.header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
-}
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .header-row h2 { font-size: 1.25rem; font-weight: 800; }
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #475569;
-}
+.legend { display: flex; align-items: center; gap: 12px; font-size: 0.78rem; font-weight: 700; color: #475569; }
 .legend-item { display: flex; align-items: center; gap: 5px; }
 .line-swatch { width: 22px; height: 6px; border-radius: 999px; display: inline-block; }
-.line-dna { background: #1e293b; }
-.line-mrna { background: #2563eb; }
-.badge {
-  background: #eff6ff;
-  color: #2563eb;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.88rem;
-}
-  .stage {
-  position: relative;
-  height: 270px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  overflow: hidden;
-  margin-bottom: 12px;
-}
-.stage-labels {
-  position: absolute;
-  top: 6px;
-  left: 10px;
-  right: 10px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #64748b;
-  z-index: 8;
-  pointer-events: none;
-}
-.polymerase {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  width: 230px;
-  height: 220px;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 2;
-  transition: transform 0.2s ease, opacity 0.8s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-}
-.poly-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.55;
-  filter: drop-shadow(0 6px 12px rgba(147, 51, 234, 0.25));
-}
-.polymerase span {
-  position: relative;
-  z-index: 3;
-  background: #9333ea;
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 2px 10px;
-  border-radius: 999px;
-  margin-bottom: 6px;
-}
+.badge { background: #eff6ff; color: #2563eb; font-weight: 700; padding: 4px 12px; border-radius: 999px; font-size: 0.88rem; }
+.stage { position: relative; height: 270px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+.stage-labels { position: absolute; top: 6px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: #64748b; z-index: 8; pointer-events: none; }
+.polymerase { position: absolute; top: 52%; left: 50%; width: 230px; height: 220px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; transition: transform 0.2s ease, opacity 0.8s ease; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.poly-svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; filter: drop-shadow(0 6px 12px rgba(147,51,234,0.25)); }
 .polymerase.hover { transform: translate(-50%, -50%) scale(1.06); }
 .polymerase.hover .poly-svg { opacity: 0.78; }
 .polymerase.done { opacity: 0; }
-.target-guide {
-  position: absolute;
-  top: 26px;
-  left: 50%;
-  width: 56px;
-  height: 112px;
-  transform: translateX(-50%);
-  border: 2.5px dashed rgba(37, 99, 235, 0.5);
-  background: rgba(37, 99, 235, 0.08);
-  border-radius: 10px;
-  z-index: 3;
-  pointer-events: none;
-  transition: opacity 0.4s;
-}
-.target-guide.hover { border-color: #2563eb; background: rgba(37, 99, 235, 0.2); }
-.conveyor {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 100%;
-  display: flex;
-  z-index: 5;
-  transition: transform 0.9s ease-in-out;
-}
+.target-guide { position: absolute; top: 26px; left: 50%; width: 56px; height: 112px; transform: translateX(-50%); border: 2.5px dashed rgba(37,99,235,0.5); background: rgba(37,99,235,0.08); border-radius: 10px; z-index: 3; pointer-events: none; transition: opacity 0.4s; }
+.target-guide.hover { border-color: #2563eb; background: rgba(37,99,235,0.2); }
+.conveyor { position: absolute; top: 0; left: 50%; height: 100%; display: flex; z-index: 5; transition: transform 0.9s ease-in-out; }
 .col { position: relative; width: 56px; height: 100%; flex-shrink: 0; }
 .col.pad-col { opacity: 0.32; }
 .top-dna { position: absolute; top: 26px; left: 0; width: 100%; }
 .dna-bar { height: 8px; width: 100%; background: #1e293b; }
-.bot-dna {
-  position: absolute;
-  top: 34px;
-  left: 0;
-  width: 100%;
-  height: 94px;
-  transition: transform 0.9s ease-in-out;
-}
+.bot-dna, .mrna-slot { position: absolute; top: 34px; left: 0; width: 100%; height: 94px; transition: transform 0.9s ease-in-out; }
 .bot-dna.open { transform: translateY(112px); }
-.mrna-slot {
-  position: absolute;
-  top: 34px;
-  left: 0;
-  width: 100%;
-  height: 94px;
-  transition: transform 0.9s ease-in-out;
-}
-.mrna-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 8px;
-  width: 100%;
-  background: #2563eb;
-}
+.mrna-bar { position: absolute; bottom: 0; left: 0; height: 8px; width: 100%; background: #2563eb; }
 .base-svg { width: 100%; display: block; }
-.feedback {
-  min-height: 44px;
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-}
+.feedback { min-height: 44px; border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; }
 .feedback.error { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
 .feedback.success { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
-.controls {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-top: 16px;
-  align-items: end;
-}
-.choice-btn {
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: grab;
-  touch-action: none;
-  display: flex;
-  justify-content: center;
-}
+.controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; align-items: end; }
+.choice-btn { background: transparent; border: none; padding: 0; cursor: grab; touch-action: none; display: flex; justify-content: center; }
 .choice-btn.disabled { opacity: 0.35; pointer-events: none; }
-.choice-svg {
-  width: 100%;
-  max-width: 92px;
-  height: 88px;
-  display: block;
-  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.15));
-}
-.drag-ghost {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  width: 68px;
-  height: 88px;
-  transform: translate(-50%, -50%) scale(1.08);
-  filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.28));
-}
-.actions { display: flex; justify-content: flex-end; margin-top: 14px; }
-.reset-btn {
-  background: #e2e8f0;
-  color: #1e293b;
-  border: none;
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-}
+.choice-svg { width: 100%; max-width: 92px; height: 88px; display: block; filter: drop-shadow(0 4px 8px rgba(15,23,42,0.15)); }
+.drag-ghost { position: fixed; pointer-events: none; z-index: 9999; width: 68px; height: 88px; transform: translate(-50%, -50%) scale(1.08); filter: drop-shadow(0 10px 16px rgba(15,23,42,0.28)); }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.reset-btn { background: #e2e8f0; color: #1e293b; border: none; border-radius: 10px; padding: 10px 16px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="card" id="promoScreen">
+  <div class="card screen-center" id="promoScreen">
     <h1>DNAの転写</h1>
     <p class="lead" id="promoMsg">まず、RNAポリメラーゼがDNAの「プロモーター領域」に結合します。</p>
-    <div class="promo-stage">
-      <div class="promo-poly" id="promoPoly">
-        <svg class="poly-svg" viewBox="0 0 220 200" style="opacity:0.8;">
-          <defs>
-            <radialGradient id="pb1" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#f9a8d4"/><stop offset="60%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/>
-            </radialGradient>
-            <radialGradient id="pb2" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#fbcfe8"/><stop offset="55%" stop-color="#e879f9"/><stop offset="100%" stop-color="#9333ea"/>
-            </radialGradient>
-          </defs>
-          <circle cx="70" cy="48" r="34" fill="url(#pb1)"/><circle cx="112" cy="36" r="32" fill="url(#pb2)"/><circle cx="154" cy="52" r="34" fill="url(#pb1)"/>
-          <circle cx="44" cy="94" r="34" fill="url(#pb2)"/><circle cx="88" cy="84" r="38" fill="url(#pb1)"/><circle cx="136" cy="86" r="38" fill="url(#pb2)"/><circle cx="178" cy="98" r="32" fill="url(#pb1)"/>
-          <circle cx="62" cy="140" r="34" fill="url(#pb1)"/><circle cx="110" cy="146" r="38" fill="url(#pb2)"/><circle cx="158" cy="142" r="34" fill="url(#pb1)"/>
-        </svg>
-        <span>RNAポリメラーゼ</span>
-      </div>
-      <div class="promo-dna-line">
-        <div class="promo-region"><span>プロモーター領域</span></div>
-      </div>
+    <div class="anim-stage">
+      <div class="mini-poly js-poly" id="promoPoly"></div>
+      <div class="dna-line"><div class="region promo-r"><span>プロモーター領域</span></div></div>
     </div>
     <button class="ok-btn" id="bindBtn">結合させる</button>
     <button class="ok-btn" id="toIntroBtn" style="display:none;">次へ</button>
   </div>
 
-  <div class="card" id="introScreen">
+  <div class="card screen-center" id="introScreen">
     <h1>DNAの転写</h1>
     <p class="lead">RNAポリメラーゼがDNAをほどきながら進みます。<br>塩基をドラッグしてほどかれたDNAにくっつけよう！</p>
     <button class="ok-btn" id="okBtn">OK!</button>
@@ -358,224 +91,140 @@ h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 12px; }
     <div class="header-row">
       <h2>DNAの転写</h2>
       <div class="legend">
-        <span class="legend-item"><span class="line-swatch line-dna"></span>DNA</span>
-        <span class="legend-item"><span class="line-swatch line-mrna"></span>mRNA</span>
+        <span class="legend-item"><span class="line-swatch" style="background:#1e293b;"></span>DNA</span>
+        <span class="legend-item"><span class="line-swatch" style="background:#2563eb;"></span>mRNA</span>
       </div>
       <span class="badge" id="progress">0 / 15</span>
     </div>
-
     <div class="stage">
-      <div class="stage-labels">
-        <span>← DNAが閉じてmRNAが離れる</span>
-        <span>ここでほどく →</span>
-      </div>
-      <div class="polymerase" id="polymerase">
-        <svg class="poly-svg" viewBox="0 0 220 200">
-          <defs>
-            <radialGradient id="b1" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#f9a8d4"/><stop offset="60%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/>
-            </radialGradient>
-            <radialGradient id="b2" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#fbcfe8"/><stop offset="55%" stop-color="#e879f9"/><stop offset="100%" stop-color="#9333ea"/>
-            </radialGradient>
-          </defs>
-          <circle cx="70" cy="48" r="34" fill="url(#b1)"/><circle cx="112" cy="36" r="32" fill="url(#b2)"/><circle cx="154" cy="52" r="34" fill="url(#b1)"/>
-          <circle cx="44" cy="94" r="34" fill="url(#b2)"/><circle cx="88" cy="84" r="38" fill="url(#b1)"/><circle cx="136" cy="86" r="38" fill="url(#b2)"/><circle cx="178" cy="98" r="32" fill="url(#b1)"/>
-          <circle cx="62" cy="140" r="34" fill="url(#b1)"/><circle cx="110" cy="146" r="38" fill="url(#b2)"/><circle cx="158" cy="142" r="34" fill="url(#b1)"/>
-          <circle cx="86" cy="168" r="24" fill="url(#b2)"/><circle cx="134" cy="168" r="24" fill="url(#b1)"/>
-        </svg>
-        <span>RNAポリメラーゼ</span>
-      </div>
+      <div class="stage-labels"><span>← DNAが閉じてmRNAが離れる</span><span>ここでほどく →</span></div>
+      <div class="polymerase js-poly" id="polymerase"></div>
       <div class="target-guide" id="targetGuide"></div>
       <div class="conveyor" id="conveyor"></div>
     </div>
-
     <div class="feedback" id="feedback"></div>
-
-    <div class="controls">
-      <button class="choice-btn" data-base="A"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,12 L 10,12 Z" fill="#ef4444"/><text x="40" y="64" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">A</text></svg></button>
-      <button class="choice-btn" data-base="U"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,40 L 10,40 Z" fill="#f59e0b"/><text x="40" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">U</text></svg></button>
-      <button class="choice-btn" data-base="C"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,40 L 10,40 Z" fill="#10b981"/><text x="40" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">C</text></svg></button>
-      <button class="choice-btn" data-base="G"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,12 L 10,12 Z" fill="#8b5cf6"/><text x="40" y="64" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">G</text></svg></button>
-    </div>
-
+    <div class="controls" id="controls"></div>
     <div class="actions">
-      <button class="reset-btn" id="resetBtn">新しいDNA配列でやり直す</button>
+      <button class="ok-btn" id="toEndBtn" style="display:none;padding:10px 24px;font-size:0.92rem;">転写の終了へ →</button>
+      <button class="reset-btn" id="resetBtn">やり直す</button>
     </div>
+  </div>
+
+  <div class="card screen-center" id="endScreen">
+    <h1>転写の終了</h1>
+    <p class="lead" id="endMsg">「ターミネーター領域」に着くと、RNAポリメラーゼとmRNAがDNAから離れます。</p>
+    <div class="anim-stage">
+      <div class="mini-poly js-poly" id="endPoly"></div>
+      <div class="dna-line"><div class="region term-r"><span>ターミネーター領域</span></div></div>
+      <div class="end-mrna" id="endMrna"></div>
+    </div>
+    <button class="ok-btn" id="detachBtn">離れさせる</button>
+    <button class="ok-btn" id="restartAllBtn" style="display:none;">最初からやり直す</button>
   </div>
 </div>
 <script>
 const COLORS = { A: "#ef4444", T: "#3b82f6", U: "#f59e0b", C: "#10b981", G: "#8b5cf6" };
-const PAIR = { A: "U", T: "A", C: "G", G: "C" };
-const DNA_PAIR = { A: "T", T: "A", C: "G", G: "C" };
-const BASES = ["A", "T", "C", "G"];
-const LENGTH = 15;
-const PAD = 4;
-const COL_W = 56;
+const PAIR = { A: "U", T: "A", C: "G", G: "C" }, DNA_PAIR = { A: "T", T: "A", C: "G", G: "C" };
+const BASES = ["A", "T", "C", "G"], LENGTH = 15, PAD = 4, COL_W = 56;
+let dna = [], mrna = [], idx = 0, dragBase = null, ghost = null;
 
-let dna = [], mrna = [], idx = 0;
-let dragBase = null, ghost = null;
+const POLY_HTML = `<svg class="poly-svg" viewBox="0 0 220 200"><defs><radialGradient id="b1" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="60%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/></radialGradient><radialGradient id="b2" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="55%" stop-color="#e879f9"/><stop offset="100%" stop-color="#9333ea"/></radialGradient></defs><circle cx="70" cy="48" r="34" fill="url(#b1)"/><circle cx="112" cy="36" r="32" fill="url(#b2)"/><circle cx="154" cy="52" r="34" fill="url(#b1)"/><circle cx="44" cy="94" r="34" fill="url(#b2)"/><circle cx="88" cy="84" r="38" fill="url(#b1)"/><circle cx="136" cy="86" r="38" fill="url(#b2)"/><circle cx="178" cy="98" r="32" fill="url(#b1)"/><circle cx="62" cy="140" r="34" fill="url(#b1)"/><circle cx="110" cy="146" r="38" fill="url(#b2)"/><circle cx="158" cy="142" r="34" fill="url(#b1)"/></svg><span>RNAポリメラーゼ</span>`;
+document.querySelectorAll(".js-poly").forEach(el => el.innerHTML = POLY_HTML);
 
-function setMsg(msg, type) {
-  const f = document.getElementById("feedback");
-  f.textContent = msg;
-  f.className = "feedback" + (type ? " " + type : "");
-}
+const ctrl = document.getElementById("controls");
+["A", "U", "C", "G"].forEach(b => {
+  const isL = b === "A" || b === "G";
+  ctrl.innerHTML += `<button class="choice-btn" data-base="${b}"><svg class="choice-svg" viewBox="0 0 80 100"><path d="M 10,96 L 70,96 L 70,${isL?12:40} L 10,${isL?12:40} Z" fill="${COLORS[b]}"/><text x="40" y="${isL?64:76}" text-anchor="middle" fill="#fff" font-size="${isL?30:28}" font-weight="800">${b}</text></svg></button>`;
+});
 
-function makeTopSvg(b, showText) {
-  const isLong = (b === "A" || b === "G");
-  const h = isLong ? 52 : 34, ty = isLong ? 33 : 24;
-  const txt = showText ? `<text x="28" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text>` : "";
-  return `<svg class="base-svg" viewBox="0 0 56 54" height="54"><rect x="4" y="0" width="48" height="${h}" fill="${COLORS[b]}"/>${txt}</svg>`;
-}
+const $ = id => document.getElementById(id);
+const showScreen = id => ["promoScreen","introScreen","gameScreen","endScreen"].forEach(s => $(s).style.display = s === id ? "block" : "none");
+const setMsg = (m, t) => { $("feedback").textContent = m; $("feedback").className = "feedback" + (t ? " " + t : ""); };
 
-function makeUpSvg(b, showText) {
-  const isLong = (b === "A" || b === "G");
-  const h = isLong ? 52 : 34, y = 86 - h, ty = y + h / 2 + 7;
-  const txt = showText ? `<text x="28" y="${ty}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text>` : "";
-  return `<svg class="base-svg" viewBox="0 0 56 86" height="86"><rect x="4" y="${y}" width="48" height="${h}" fill="${COLORS[b]}"/>${txt}</svg>`;
-}
-
-function buildTrack() {
-  const conv = document.getElementById("conveyor");
-  conv.innerHTML = "";
-  for (let i = -PAD; i < LENGTH + PAD; i++) {
-    const col = document.createElement("div");
-    const isPad = (i < 0 || i >= LENGTH);
-    col.className = "col" + (isPad ? " pad-col" : "");
-    const b = isPad ? BASES[(i + 10) % 4] : dna[i];
-    const mHtml = isPad ? "" : `<div class="mrna-slot" id="mrna-${i}"></div>`;
-    const botId = isPad ? "" : `id="bot-${i}"`;
-    col.innerHTML = `
-      <div class="top-dna">
-        <div class="dna-bar"></div>
-        ${makeTopSvg(b, !isPad)}
-      </div>
-      ${mHtml}
-      <div class="bot-dna" ${botId}>
-        ${makeUpSvg(DNA_PAIR[b], !isPad)}
-        <div class="dna-bar"></div>
-      </div>
-    `;
-    conv.appendChild(col);
-  }
-}
-
-function updateView() {
-  document.getElementById("progress").textContent = idx + " / " + LENGTH;
-  const done = idx >= LENGTH;
-  const centerIdx = done ? LENGTH - 1 : idx;
-  document.getElementById("conveyor").style.transform = `translateX(${-((centerIdx + PAD) * COL_W + COL_W / 2)}px)`;
-  document.getElementById("polymerase").classList.toggle("done", done);
-  document.getElementById("targetGuide").style.opacity = done ? "0" : "1";
-  document.querySelectorAll(".choice-btn").forEach(b => b.classList.toggle("disabled", done));
-
-  for (let i = 0; i < LENGTH; i++) {
-    const bot = document.getElementById(`bot-${i}`);
-    const isOpen = !done && (i >= idx - 1 && i <= idx + 1);
-    bot.classList.toggle("open", isOpen);
-
-    const mSlot = document.getElementById(`mrna-${i}`);
-    if (mrna[i]) {
-      if (!mSlot.innerHTML) {
-        mSlot.innerHTML = makeUpSvg(mrna[i], true) + `<div class="mrna-bar"></div>`;
-      }
-      if (done) {
-        mSlot.style.transform = "translateY(112px)";
-      } else if (i <= idx - 2) {
-        const dist = (idx - 1) - i;
-        const dropY = Math.min(122, 82 + dist * 12);
-        mSlot.style.transform = `translateY(${dropY}px) rotate(-8deg)`;
-      } else {
-        mSlot.style.transform = "translateY(0)";
-      }
-    } else {
-      mSlot.innerHTML = "";
-      mSlot.style.transform = "translateY(0)";
-    }
-  }
+function makeSvg(b, top, txt) {
+  const isL = b === "A" || b === "G", h = isL ? 52 : 34;
+  if (top) return `<svg class="base-svg" viewBox="0 0 56 54" height="54"><rect x="4" y="0" width="48" height="${h}" fill="${COLORS[b]}"/>${txt?`<text x="28" y="${isL?33:24}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text>`:""}</svg>`;
+  const y = 86 - h;
+  return `<svg class="base-svg" viewBox="0 0 56 86" height="86"><rect x="4" y="${y}" width="48" height="${h}" fill="${COLORS[b]}"/>${txt?`<text x="28" y="${y+h/2+7}" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${b}</text>`:""}</svg>`;
 }
 
 function init() {
   dna = ["T", "A", "C"];
   for (let i = 3; i < LENGTH; i++) dna.push(BASES[Math.floor(Math.random() * 4)]);
-  mrna = Array(LENGTH).fill("");
-  idx = 0;
+  mrna = Array(LENGTH).fill(""); idx = 0;
+  $("toEndBtn").style.display = "none";
   setMsg("下の塩基をドラッグして、真ん中の点線枠にくっつけよう。", "");
-  buildTrack();
+  const conv = $("conveyor"); conv.innerHTML = "";
+  for (let i = -PAD; i < LENGTH + PAD; i++) {
+    const isP = i < 0 || i >= LENGTH, b = isP ? BASES[(i + 10) % 4] : dna[i];
+    conv.innerHTML += `<div class="col${isP?" pad-col":""}"><div class="top-dna"><div class="dna-bar"></div>${makeSvg(b,1,!isP)}</div>${isP?"":`<div class="mrna-slot" id="mrna-${i}"></div>`}<div class="bot-dna" ${isP?"":`id="bot-${i}"`}>${makeSvg(DNA_PAIR[b],0,!isP)}<div class="dna-bar"></div></div></div>`;
+  }
   updateView();
 }
 
-function isOverTarget(x, y) {
-  const r = document.getElementById("targetGuide").getBoundingClientRect();
-  return x >= r.left - 30 && x <= r.right + 30 && y >= r.top - 24 && y <= r.bottom + 30;
+function updateView() {
+  $("progress").textContent = idx + " / " + LENGTH;
+  const done = idx >= LENGTH, cIdx = done ? LENGTH - 1 : idx;
+  $("conveyor").style.transform = `translateX(${-((cIdx + PAD) * COL_W + COL_W / 2)}px)`;
+  $("polymerase").classList.toggle("done", done);
+  $("targetGuide").style.opacity = done ? "0" : "1";
+  $("toEndBtn").style.display = done ? "inline-block" : "none";
+  document.querySelectorAll(".choice-btn").forEach(b => b.classList.toggle("disabled", done));
+  for (let i = 0; i < LENGTH; i++) {
+    $(`bot-${i}`).classList.toggle("open", !done && i >= idx - 1 && i <= idx + 1);
+    const m = $(`mrna-${i}`);
+    if (mrna[i]) {
+      if (!m.innerHTML) m.innerHTML = makeSvg(mrna[i], 0, 1) + `<div class="mrna-bar"></div>`;
+      m.style.transform = done ? "translateY(112px)" : i <= idx - 2 ? `translateY(${Math.min(122, 82 + (idx - 1 - i) * 12)}px) rotate(-8deg)` : "translateY(0)";
+    } else { m.innerHTML = ""; m.style.transform = "translateY(0)"; }
+  }
 }
 
-document.querySelectorAll(".choice-btn").forEach(btn => {
-  btn.addEventListener("pointerdown", e => {
-    if (idx >= LENGTH) return;
-    e.preventDefault();
-    dragBase = btn.dataset.base;
-    ghost = btn.querySelector("svg").cloneNode(true);
-    ghost.setAttribute("class", "drag-ghost");
-    ghost.style.left = e.clientX + "px";
-    ghost.style.top = e.clientY + "px";
-    document.body.appendChild(ghost);
-  });
-});
-
+const isOver = (x, y) => { const r = $("targetGuide").getBoundingClientRect(); return x >= r.left - 30 && x <= r.right + 30 && y >= r.top - 24 && y <= r.bottom + 30; };
+document.querySelectorAll(".choice-btn").forEach(btn => btn.addEventListener("pointerdown", e => {
+  if (idx >= LENGTH) return; e.preventDefault(); dragBase = btn.dataset.base;
+  ghost = btn.querySelector("svg").cloneNode(true); ghost.setAttribute("class", "drag-ghost");
+  ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px"; document.body.appendChild(ghost);
+}));
 window.addEventListener("pointermove", e => {
-  if (!ghost) return;
-  ghost.style.left = e.clientX + "px";
-  ghost.style.top = e.clientY + "px";
-  const over = isOverTarget(e.clientX, e.clientY);
-  document.getElementById("polymerase").classList.toggle("hover", over);
-  document.getElementById("targetGuide").classList.toggle("hover", over);
+  if (!ghost) return; ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px";
+  const over = isOver(e.clientX, e.clientY);
+  $("polymerase").classList.toggle("hover", over); $("targetGuide").classList.toggle("hover", over);
 });
-
 window.addEventListener("pointerup", e => {
-  if (!ghost) return;
-  const dropped = isOverTarget(e.clientX, e.clientY);
-  document.getElementById("polymerase").classList.remove("hover");
-  document.getElementById("targetGuide").classList.remove("hover");
-  ghost.remove();
-  ghost = null;
-
-  if (dropped && idx < LENGTH) {
-    const d = dna[idx], expected = PAIR[d];
-    if (dragBase === expected) {
-      mrna[idx] = dragBase;
-      idx++;
-      setMsg(idx === LENGTH ? "転写完了！ DNAは元に戻り、mRNAが完成しました！" : `正解！ DNAの「${d}」に mRNAの「${expected}」が結合しました。`, "success");
+  if (!ghost) return; const ok = isOver(e.clientX, e.clientY);
+  $("polymerase").classList.remove("hover"); $("targetGuide").classList.remove("hover"); ghost.remove(); ghost = null;
+  if (ok && idx < LENGTH) {
+    const d = dna[idx], exp = PAIR[d];
+    if (dragBase === exp) {
+      mrna[idx] = dragBase; idx++;
+      setMsg(idx === LENGTH ? "すべて結合しました！「転写の終了へ」を押そう。" : `正解！ DNAの「${d}」に mRNAの「${exp}」が結合しました。`, "success");
       updateView();
-    } else {
-      setMsg(d === "A" ? "ヒント: RNAにはTがありません。DNAの「A」には「U」が結合します！" : `おしい！ DNAの「${d}」に合うのは「${expected}」です。`, "error");
-    }
+    } else setMsg(d === "A" ? "ヒント: RNAにはTがありません。DNAの「A」には「U」が結合します！" : `おしい！ DNAの「${d}」に合うのは「${exp}」です。`, "error");
   }
   dragBase = null;
 });
 
-document.getElementById("bindBtn").addEventListener("click", () => {
-  document.getElementById("promoPoly").classList.add("bound");
-  document.getElementById("bindBtn").style.display = "none";
-  document.getElementById("promoMsg").textContent = "プロモーター領域に結合しています…";
-  setTimeout(() => {
-    document.getElementById("promoMsg").textContent = "結合しました！ここから転写が始まります。";
-    document.getElementById("toIntroBtn").style.display = "inline-block";
-  }, 1200);
-});
-
-document.getElementById("toIntroBtn").addEventListener("click", () => {
-  document.getElementById("promoScreen").style.display = "none";
-  document.getElementById("introScreen").style.display = "block";
-});
-
-document.getElementById("okBtn").addEventListener("click", () => {
-  document.getElementById("introScreen").style.display = "none";
-  document.getElementById("gameScreen").style.display = "block";
-});
-
-document.getElementById("resetBtn").addEventListener("click", init);
+$("bindBtn").onclick = () => {
+  $("promoPoly").classList.add("bound"); $("bindBtn").style.display = "none"; $("promoMsg").textContent = "プロモーター領域に結合しています…";
+  setTimeout(() => { $("promoMsg").textContent = "結合しました！ここから転写が始まります。"; $("toIntroBtn").style.display = "inline-block"; }, 1200);
+};
+$("toIntroBtn").onclick = () => showScreen("introScreen");
+$("okBtn").onclick = () => showScreen("gameScreen");
+$("toEndBtn").onclick = () => showScreen("endScreen");
+$("detachBtn").onclick = () => {
+  $("endPoly").classList.add("detached"); $("endMrna").classList.add("detached"); $("detachBtn").style.display = "none";
+  $("endMsg").textContent = "RNAポリメラーゼとmRNAが離れています…";
+  setTimeout(() => { $("endMsg").textContent = "転写完了！ mRNAが完成しました！"; $("restartAllBtn").style.display = "inline-block"; }, 1200);
+};
+$("restartAllBtn").onclick = () => {
+  $("promoPoly").classList.remove("bound"); $("bindBtn").style.display = "inline-block"; $("toIntroBtn").style.display = "none";
+  $("promoMsg").textContent = "まず、RNAポリメラーゼがDNAの「プロモーター領域」に結合します。";
+  $("endPoly").classList.remove("detached"); $("endMrna").classList.remove("detached"); $("detachBtn").style.display = "inline-block"; $("restartAllBtn").style.display = "none";
+  $("endMsg").textContent = "「ターミネーター領域」に着くと、RNAポリメラーゼとmRNAがDNAから離れます。";
+  init(); showScreen("promoScreen");
+};
+$("resetBtn").onclick = init;
 init();
 </script>
 </body>

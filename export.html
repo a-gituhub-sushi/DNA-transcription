@@ -3,40 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>核の外へ移動（核膜孔）</title>
+<title>核の外へ移動（細胞質〜リボソーム）</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; user-select: none; -webkit-user-select: none; }
-body { background: #f4f7fb; color: #1e293b; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px 12px; }
-.card { width: 100%; max-width: 560px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.05); text-align: center; }
-h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
-.lead { font-size: 0.94rem; font-weight: 600; color: #334155; line-height: 1.55; margin-bottom: 14px; min-height: 3em; }
-.stage { position: relative; width: 100%; max-width: 360px; height: 340px; margin: 0 auto 18px; background: #e0f2fe; border: 2px solid #7dd3fc; border-radius: 16px; overflow: hidden; touch-action: none; }
-.area-tag { position: absolute; font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; pointer-events: none; }
-.tag-out { top: 10px; left: 10px; background: rgba(255,255,255,0.85); color: #0369a1; }
-.tag-in { top: 50%; left: 50%; transform: translate(-50%, -82px); color: #6b21a8; background: rgba(255,255,255,0.65); }
-.tag-pore { top: 50%; right: 12px; transform: translateY(-50%); color: #7e22ce; font-size: 0.7rem; background: rgba(255,255,255,0.8); }
-.nuc-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.mrna { position: absolute; width: 68px; height: 28px; background: #2563eb; border: 2px solid #1d4ed8; border-radius: 999px; color: #fff; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: grab; box-shadow: 0 4px 10px rgba(37,99,235,0.35); transform: translate(-50%, -50%); touch-action: none; }
-.mrna:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.08); }
-.mrna.done { background: #16a34a; border-color: #15803d; }
+body { background: #f4f7fb; color: #1e293b; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 14px 10px; }
+.card { width: 100%; max-width: 640px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.06); text-align: center; }
+h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+.lead { font-size: 0.9rem; font-weight: 600; color: #334155; line-height: 1.5; margin-bottom: 12px; min-height: 2.8em; }
+.stage { position: relative; width: 100%; max-width: 520px; aspect-ratio: 520 / 360; margin: 0 auto 14px; border-radius: 16px; overflow: hidden; touch-action: none; background: radial-gradient(circle at 20% 20%, #b91c1c, #7e22ce); box-shadow: inset 0 0 24px rgba(0,0,0,0.35); }
+.cell-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mrna { position: absolute; width: 64px; height: 22px; background: linear-gradient(90deg, #ef4444 0 25%, #f59e0b 25% 50%, #10b981 50% 75%, #8b5cf6 75%); border: 2px solid #fff; border-radius: 999px; color: #fff; font-size: 0.68rem; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; cursor: grab; box-shadow: 0 4px 10px rgba(0,0,0,0.35); transform: translate(-50%, -50%); touch-action: none; }
+.mrna:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.1); }
+.mrna.done { background: #16a34a; }
 .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 11px 26px; font-size: 0.92rem; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 10px 24px; font-size: 0.9rem; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
 .btn.sub { background: #e2e8f0; color: #1e293b; }
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>核の外へ移動しよう</h1>
-  <p class="lead" id="msg">完成したmRNAをドラッグして、核に空いた穴（核膜孔）から外（細胞質）へ出そう！</p>
+  <h1>核の外へ出てリボソームへ運ぼう</h1>
+  <p class="lead" id="msg">mRNAをドラッグして、核の穴（核膜孔）から外へ出し、右の「リボソーム」まで運ぼう！</p>
   <div class="stage" id="stage">
-    <svg class="nuc-svg" viewBox="0 0 360 340">
-      <circle cx="180" cy="170" r="98" fill="#f3e8ff"/>
-      <circle cx="180" cy="170" r="98" fill="none" stroke="#7e22ce" stroke-width="10" stroke-dasharray="104 50" stroke-dashoffset="-25" stroke-linecap="round"/>
+    <svg class="cell-svg" viewBox="0 0 520 360">
+      <defs>
+        <radialGradient id="cyto" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="75%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></radialGradient>
+        <radialGradient id="nuc" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#a78bfa"/><stop offset="65%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#4c1d95"/></radialGradient>
+      </defs>
+      <!-- 細胞本体 -->
+      <path d="M 70,180 C 60,70 150,22 270,26 C 400,30 470,90 462,190 C 455,295 360,340 240,336 C 125,332 78,275 70,180 Z" fill="url(#cyto)" stroke="#facc15" stroke-width="6"/>
+      <!-- 小胞体(左) -->
+      <path d="M 155,140 C 120,125 110,165 135,175 C 100,185 98,225 135,220 C 115,245 140,270 165,245" fill="none" stroke="#a855f7" stroke-width="11" stroke-linecap="round" opacity="0.75"/>
+      <!-- ゴルジ体(右上) -->
+      <g fill="none" stroke="#fde047" stroke-width="10" stroke-linecap="round" opacity="0.85">
+        <path d="M 315,62 Q 365,52 382,102"/><path d="M 305,82 Q 348,76 360,115"/><path d="M 298,100 Q 330,96 338,124"/>
+      </g>
+      <!-- ミトコンドリア(上) -->
+      <g transform="translate(225,58) rotate(-8)">
+        <ellipse cx="0" cy="0" rx="26" ry="12" fill="#f97316" stroke="#fed7aa" stroke-width="2.5"/>
+        <path d="M -18,0 Q -12,-7 -6,0 T 6,0 T 18,0" fill="none" stroke="#ffedd5" stroke-width="2.5"/>
+      </g>
+      <!-- 核 -->
+      <circle cx="250" cy="185" r="78" fill="url(#nuc)"/>
+      <circle cx="242" cy="192" r="22" fill="#3b0764" opacity="0.65"/>
+      <circle cx="250" cy="185" r="78" fill="none" stroke="#eab308" stroke-width="8" stroke-dasharray="84 38" stroke-dashoffset="-19" stroke-linecap="round"/>
+      <!-- リボソーム(ゴール) -->
+      <circle cx="408" cy="195" r="14" fill="#ef4444" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="408" cy="195" r="22" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity="0.85"/>
+      <!-- ラベル -->
+      <text x="250" y="138" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">核</text>
+      <text x="408" y="166" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">リボソーム</text>
+      <text x="145" y="302" fill="#0369a1" font-size="11" font-weight="800">細胞質</text>
     </svg>
-    <span class="area-tag tag-out">細胞質（核の外）</span>
-    <span class="area-tag tag-in">核の中</span>
-    <span class="area-tag tag-pore">← 核膜孔</span>
-    <div class="mrna" id="mrna" style="left:180px;top:170px;">mRNA</div>
+    <div class="mrna" id="mrna" style="left:48%;top:51%;">mRNA</div>
   </div>
   <div class="actions">
     <a class="btn" id="toTransBtn" href="translation.html" style="display:none;">翻訳へ進む →</a>
@@ -47,48 +66,32 @@ h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
 
 <script>
 const stage = document.getElementById("stage"), mrna = document.getElementById("mrna"), msg = document.getElementById("msg");
-const CX = 180, CY = 170, R = 98, WALL_IN = 80, EXIT_R = 122;
+const CX = 250, CY = 185, WALL_IN = 64, GX = 408, GY = 195;
 let dragging = false, cleared = false, px = CX, py = CY;
+const inPore = deg => { const a = (deg + 360) % 90; return a < 22 || a > 68; };
 
-const inPore = (deg) => {
-  const a = (deg + 360) % 90;
-  return a < 22 || a > 68;
-};
-
-mrna.addEventListener("pointerdown", e => {
-  if (cleared) return;
-  dragging = true;
-  mrna.setPointerCapture(e.pointerId);
-});
-
+mrna.addEventListener("pointerdown", e => { if (!cleared) { dragging = true; mrna.setPointerCapture(e.pointerId); } });
 mrna.addEventListener("pointermove", e => {
   if (!dragging || cleared) return;
-  const rect = stage.getBoundingClientRect();
-  let nx = (e.clientX - rect.left) * (360 / rect.width);
-  let ny = (e.clientY - rect.top) * (340 / rect.height);
-  nx = Math.max(36, Math.min(324, nx));
-  ny = Math.max(20, Math.min(320, ny));
-
-  const dx = nx - CX, dy = ny - CY;
-  const dist = Math.hypot(dx, dy);
-  const deg = Math.atan2(dy, dx) * 180 / Math.PI;
-
-  if (dist > WALL_IN && !inPore(deg) && Math.hypot(px - CX, py - CY) <= WALL_IN + 5) {
+  const r = stage.getBoundingClientRect();
+  let nx = Math.max(85, Math.min(445, (e.clientX - r.left) * (520 / r.width)));
+  let ny = Math.max(45, Math.min(320, (e.clientY - r.top) * (360 / r.height)));
+  const dx = nx - CX, dy = ny - CY, dist = Math.hypot(dx, dy), deg = Math.atan2(dy, dx) * 180 / Math.PI;
+  if (dist > WALL_IN && !inPore(deg) && Math.hypot(px - CX, py - CY) <= WALL_IN + 6) {
     const ang = Math.atan2(dy, dx);
-    nx = CX + Math.cos(ang) * WALL_IN;
-    ny = CY + Math.sin(ang) * WALL_IN;
-    msg.textContent = "そこは核膜（壁）です！上下左右の空いた穴（核膜孔）を探そう！";
-  } else if (dist > EXIT_R) {
-    cleared = true; dragging = false;
+    nx = CX + Math.cos(ang) * WALL_IN; ny = CY + Math.sin(ang) * WALL_IN;
+    msg.textContent = "そこは核膜（壁）です！上下左右に空いた穴（核膜孔）から出よう！";
+  } else if (Math.hypot(nx - GX, ny - GY) < 30) {
+    cleared = true; dragging = false; nx = GX; ny = GY;
     mrna.classList.add("done");
-    msg.innerHTML = "クリア！mRNAが核膜孔を通って細胞質へ出ました！<br>次はいよいよリボソームでの「翻訳」です！";
+    msg.innerHTML = "クリア！mRNAが核を出てリボソームに到着しました！";
     document.getElementById("toTransBtn").style.display = "inline-block";
+  } else if (dist > 95) {
+    msg.textContent = "核の外に出た！そのまま右の「リボソーム」まで運ぼう！";
   }
   px = nx; py = ny;
-  mrna.style.left = (px / 360 * 100) + "%";
-  mrna.style.top = (py / 340 * 100) + "%";
+  mrna.style.left = (px / 520 * 100) + "%"; mrna.style.top = (py / 360 * 100) + "%";
 });
-
 mrna.addEventListener("pointerup", () => dragging = false);
 </script>
 </body>

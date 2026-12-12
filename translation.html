@@ -12,13 +12,12 @@ h1 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; text-align: center
 .lead { font-size: 0.9rem; font-weight: 600; color: #334155; text-align: center; line-height: 1.5; margin-bottom: 12px; }
 .btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 10px 26px; font-size: 0.92rem; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
 .btn.sub { background: #e2e8f0; color: #1e293b; }
-/* 導入画面（ドラッグで左端をくっつける） */
+/* 導入画面 */
 #intro { text-align: center; }
 .intro-stage { position: relative; height: 210px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 14px; overflow: hidden; touch-action: none; }
-.ribo-big { position: absolute; left: 22%; top: 55%; transform: translate(-50%, -50%); width: 130px; height: 96px; background: #fed7aa; border: 3px solid #ea580c; border-radius: 50% 50% 42% 42%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 0.78rem; font-weight: 800; color: #9a3412; }
-.intro-mrna { position: absolute; left: 52%; top: 28%; width: 220px; height: 22px; background: #2563eb; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.66rem; font-weight: 800; cursor: grab; touch-action: none; box-shadow: 0 4px 10px rgba(37,99,235,0.3); }
+.ribo-big { position: absolute; left: 24%; top: 52%; transform: translate(-50%, -50%); width: 130px; height: 96px; background: #fed7aa; border: 3px solid #ea580c; border-radius: 50% 50% 42% 42%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 0.78rem; font-weight: 800; color: #9a3412; }
+.intro-mrna { position: absolute; left: 54%; top: 26%; width: 220px; height: 22px; background: #2563eb; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.66rem; font-weight: 800; cursor: grab; touch-action: none; box-shadow: 0 4px 10px rgba(37,99,235,0.3); }
 .intro-mrna:active { cursor: grabbing; }
-.intro-mrna::before { content: ""; position: absolute; left: -3px; top: -3px; width: 26px; height: 26px; border-radius: 50%; background: #facc15; border: 2px solid #fff; box-shadow: 0 0 8px rgba(234,179,8,0.8); }
 .intro-mrna.bound { cursor: default; background: #16a34a; }
 /* ゲーム画面 */
 #game { display: none; }
@@ -47,17 +46,20 @@ h1 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; text-align: center
 .trna-name { font-size: 0.56rem; font-weight: 800; color: #6d28d9; margin-bottom: 1px; }
 .aa-slot { position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed #7c3aed; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.58rem; font-weight: 800; color: #7c3aed; }
 .aa-slot.filled { border-style: solid; color: #fff; border-color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-.mini-bases { display: flex; gap: 1.5px; }
+.mini-bases { display: flex; gap: 1.5px; justify-content: center; }
 .mb { width: 18px; height: 18px; border-radius: 3px; color: #fff; font-size: 0.62rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-/* 下部: リボソーム＆mRNA（6コドン＝18塩基） */
-.ribo-area { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; align-items: flex-end; z-index: 4; }
-.codon-grp { position: relative; padding: 4px 4px 0; border-radius: 12px 12px 6px 6px; border: 2px solid transparent; transition: all 0.3s; }
+/* 下部: 隙間なしの連続mRNA ＆ リボソーム */
+.ribo-area { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 0; align-items: flex-end; z-index: 4; }
+.codon-grp { position: relative; padding: 4px 0 0; border-radius: 12px 12px 0 0; border: 2px solid transparent; border-bottom: none; transition: all 0.3s; }
 .codon-grp.active { background: rgba(254,215,170,0.65); border-color: #ea580c; }
-.drop-zone { width: 64px; height: 64px; border: 2px dashed transparent; border-radius: 8px; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: #c2410c; }
+.codon-grp .mini-bases { padding: 0 2px; }
+.drop-zone { width: 64px; height: 64px; border: 2px dashed transparent; border-radius: 8px; margin: 0 2px 4px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: #c2410c; }
 .codon-grp.active .drop-zone { border-color: #ea580c; background: rgba(255,255,255,0.8); }
 .bound-trna { position: relative; width: 62px; height: 58px; background: #ede9fe; border: 2px solid #7c3aed; border-radius: 10px 10px 6px 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2px; }
 .bound-trna .aa-slot { top: -9px; right: -9px; width: 26px; height: 26px; font-size: 0.54rem; }
-.mrna-bar { width: 100%; height: 7px; background: #2563eb; border-radius: 4px; margin-top: 2px; }
+.mrna-bar { width: 100%; height: 8px; background: #2563eb; border-radius: 0; margin-top: 2px; }
+.codon-grp:first-child .mrna-bar { border-radius: 4px 0 0 4px; }
+.codon-grp:last-child .mrna-bar { border-radius: 0 4px 4px 0; }
 .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 </style>
 </head>
@@ -65,7 +67,7 @@ h1 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; text-align: center
 <div class="card">
   <div id="intro">
     <h1>翻訳（リボソームでのタンパク質合成）</h1>
-    <p class="lead" id="introMsg">mRNAをドラッグして、左端の黄色い先端を「リボソーム」にくっつけよう！</p>
+    <p class="lead" id="introMsg">mRNAをドラッグして、左端の先端をリボソームの「右下端」にくっつけよう！</p>
     <div class="intro-stage" id="introStage">
       <div class="ribo-big" id="riboBig">リボソーム</div>
       <div class="intro-mrna" id="introMrna">mRNA（18塩基）</div>
@@ -133,7 +135,7 @@ const TRNAS = [
   { anti:"AAU", x:90, y:20, carried:null, done:false }
 ];
 
-// 導入画面のドラッグ処理（mRNAの左端をリボソームにくっつける）
+// 導入画面：mRNAの左端をリボソームの右下端にくっつける
 const introMrna = document.getElementById("introMrna"), introStage = document.getElementById("introStage"), riboBig = document.getElementById("riboBig");
 let introDrag = false, introDone = false, offX = 0, offY = 0;
 introMrna.addEventListener("pointerdown", e => {
@@ -150,12 +152,13 @@ introMrna.addEventListener("pointermove", e => {
   let ny = Math.max(0, Math.min(sr.height - introMrna.offsetHeight, e.clientY - sr.top - offY));
   introMrna.style.left = nx + "px"; introMrna.style.top = ny + "px";
   const mr = introMrna.getBoundingClientRect(), rr = riboBig.getBoundingClientRect();
-  const tipX = mr.left + 10, tipY = (mr.top + mr.bottom) / 2;
-  if (tipX >= rr.left && tipX <= rr.right && tipY >= rr.top && tipY <= rr.bottom) {
+  const tipX = mr.left + 6, tipY = (mr.top + mr.bottom) / 2;
+  const targetX = rr.right - 12, targetY = rr.bottom - 14;
+  if (Math.hypot(tipX - targetX, tipY - targetY) < 34) {
     introDone = true; introDrag = false;
     introMrna.classList.add("bound");
-    introMrna.style.left = (rr.left - sr.left + 20) + "px";
-    introMrna.style.top = (rr.top - sr.top + 38) + "px";
+    introMrna.style.left = (rr.right - sr.left - 14) + "px";
+    introMrna.style.top = (rr.bottom - sr.top - 22) + "px";
     document.getElementById("introMsg").textContent = "結合しました！ここからtRNAを動かして翻訳を始めよう！";
     document.getElementById("startBtn").style.display = "inline-block";
   }

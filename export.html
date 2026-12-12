@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核の外へ移動（核膜孔）</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; user-select: none; -webkit-user-select: none; }
+body { background: #f4f7fb; color: #1e293b; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px 12px; }
+.card { width: 100%; max-width: 560px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.05); text-align: center; }
+h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+.lead { font-size: 0.94rem; font-weight: 600; color: #334155; line-height: 1.55; margin-bottom: 14px; min-height: 3em; }
+.stage { position: relative; width: 100%; max-width: 360px; height: 340px; margin: 0 auto 18px; background: #e0f2fe; border: 2px solid #7dd3fc; border-radius: 16px; overflow: hidden; touch-action: none; }
+.area-tag { position: absolute; font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; pointer-events: none; }
+.tag-out { top: 10px; left: 10px; background: rgba(255,255,255,0.85); color: #0369a1; }
+.tag-in { top: 50%; left: 50%; transform: translate(-50%, -82px); color: #6b21a8; background: rgba(255,255,255,0.65); }
+.tag-pore { top: 50%; right: 12px; transform: translateY(-50%); color: #7e22ce; font-size: 0.7rem; background: rgba(255,255,255,0.8); }
+.nuc-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mrna { position: absolute; width: 68px; height: 28px; background: #2563eb; border: 2px solid #1d4ed8; border-radius: 999px; color: #fff; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: grab; box-shadow: 0 4px 10px rgba(37,99,235,0.35); transform: translate(-50%, -50%); touch-action: none; }
+.mrna:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.08); }
+.mrna.done { background: #16a34a; border-color: #15803d; }
+.actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 11px 26px; font-size: 0.92rem; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn.sub { background: #e2e8f0; color: #1e293b; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>核の外へ移動しよう</h1>
+  <p class="lead" id="msg">完成したmRNAをドラッグして、核に空いた穴（核膜孔）から外（細胞質）へ出そう！</p>
+  <div class="stage" id="stage">
+    <svg class="nuc-svg" viewBox="0 0 360 340">
+      <circle cx="180" cy="170" r="98" fill="#f3e8ff"/>
+      <circle cx="180" cy="170" r="98" fill="none" stroke="#7e22ce" stroke-width="10" stroke-dasharray="104 50" stroke-dashoffset="-25" stroke-linecap="round"/>
+    </svg>
+    <span class="area-tag tag-out">細胞質（核の外）</span>
+    <span class="area-tag tag-in">核の中</span>
+    <span class="area-tag tag-pore">← 核膜孔</span>
+    <div class="mrna" id="mrna" style="left:180px;top:170px;">mRNA</div>
+  </div>
+  <div class="actions">
+    <button class="btn sub" onclick="location.reload()">やり直す</button>
+    <a class="btn sub" href="splicing.html">← スプライシングに戻る</a>
+  </div>
+</div>
+
+<script>
+const stage = document.getElementById("stage"), mrna = document.getElementById("mrna"), msg = document.getElementById("msg");
+const CX = 180, CY = 170, R = 98, WALL_IN = 80, EXIT_R = 122;
+let dragging = false, cleared = false, px = CX, py = CY;
+
+const inPore = (deg) => {
+  const a = (deg + 360) % 90;
+  return a < 22 || a > 68;
+};
+
+mrna.addEventListener("pointerdown", e => {
+  if (cleared) return;
+  dragging = true;
+  mrna.setPointerCapture(e.pointerId);
+});
+
+mrna.addEventListener("pointermove", e => {
+  if (!dragging || cleared) return;
+  const rect = stage.getBoundingClientRect();
+  let nx = (e.clientX - rect.left) * (360 / rect.width);
+  let ny = (e.clientY - rect.top) * (340 / rect.height);
+  nx = Math.max(36, Math.min(324, nx));
+  ny = Math.max(20, Math.min(320, ny));
+
+  const dx = nx - CX, dy = ny - CY;
+  const dist = Math.hypot(dx, dy);
+  const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+
+  if (dist > WALL_IN && !inPore(deg) && Math.hypot(px - CX, py - CY) <= WALL_IN + 5) {
+    const ang = Math.atan2(dy, dx);
+    nx = CX + Math.cos(ang) * WALL_IN;
+    ny = CY + Math.sin(ang) * WALL_IN;
+    msg.textContent = "そこは核膜（壁）です！上下左右の空いた穴（核膜孔）を探そう！";
+  } else if (dist > EXIT_R) {
+    cleared = true; dragging = false;
+    mrna.classList.add("done");
+    msg.innerHTML = "クリア！mRNAが核膜孔を通って細胞質へ出ました！<br>次はいよいよリボソームでの「翻訳」です！";
+  }
+  px = nx; py = ny;
+  mrna.style.left = (px / 360 * 100) + "%";
+  mrna.style.top = (py / 340 * 100) + "%";
+});
+
+mrna.addEventListener("pointerup", () => dragging = false);
+</script>
+</body>
+</html>

@@ -14,12 +14,12 @@ body { background: #f4f7fb; color: #1e293b; min-height: 100vh; display: flex; ju
 h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
 .lead { font-size: 1rem; font-weight: 600; color: #334155; line-height: 1.6; margin-bottom: 18px; }
 .anim-stage { position: relative; height: 210px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 18px; overflow: hidden; }
-.dna-line { position: absolute; bottom: 52px; left: 16px; right: 16px; height: 34px; background: repeating-linear-gradient(90deg, #94a3b8 0 6px, transparent 6px 12px); border-top: 6px solid #1e293b; border-bottom: 6px solid #1e293b; border-radius: 6px; }
+.dna-line { position: absolute; bottom: 52px; left: 16px; right: 16px; height: 34px; border-top: 6px solid #1e293b; border-bottom: 6px solid #1e293b; border-radius: 6px; background: repeating-linear-gradient(90deg, #ef4444 0 7px, transparent 7px 11px, #3b82f6 11px 18px, transparent 18px 22px, #10b981 22px 29px, transparent 29px 33px, #8b5cf6 33px 40px, transparent 40px 44px) top / 100% 50% no-repeat, repeating-linear-gradient(90deg, #3b82f6 0 7px, transparent 7px 11px, #ef4444 11px 18px, transparent 18px 22px, #8b5cf6 22px 29px, transparent 29px 33px, #10b981 33px 40px, transparent 40px 44px) bottom / 100% 50% no-repeat; }
 .region { position: absolute; top: -8px; bottom: -8px; border-radius: 8px; display: flex; justify-content: center; }
 .region span { position: absolute; bottom: -24px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
-.promo-r { left: 22%; width: 24%; background: rgba(245,158,11,0.25); border: 2.5px solid #f59e0b; }
+.promo-r { left: 22%; width: 24%; background: rgba(245,158,11,0.2); border: 2.5px solid #f59e0b; }
 .promo-r span { color: #d97706; }
-.term-r { left: 56%; width: 24%; background: rgba(239,68,68,0.2); border: 2.5px solid #ef4444; }
+.term-r { left: 56%; width: 24%; background: rgba(239,68,68,0.18); border: 2.5px solid #ef4444; }
 .term-r span { color: #dc2626; }
 .mini-poly { position: absolute; width: 110px; height: 92px; transform: translateX(-50%); transition: transform 1.2s ease-in-out, opacity 1.2s ease; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .mini-poly span, .polymerase span { position: relative; z-index: 3; background: #9333ea; color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
@@ -67,7 +67,7 @@ h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .reset-btn { background: #e2e8f0; color: #1e293b; border: none; border-radius: 10px; padding: 10px 16px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
 </style>
-  </head>
+</head>
 <body>
 <div class="app">
   <div class="card screen-center" id="promoScreen">
@@ -123,7 +123,7 @@ h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
     <button class="reset-btn" id="restartAllBtn" style="display:none;padding:12px 24px;border-radius:999px;">最初からやり直す</button>
   </div>
 </div>
- <script>
+<script>
 const COLORS = { A: "#ef4444", T: "#3b82f6", U: "#f59e0b", C: "#10b981", G: "#8b5cf6" };
 const PAIR = { A: "U", T: "A", C: "G", G: "C" }, DNA_PAIR = { A: "T", T: "A", C: "G", G: "C" };
 const BASES = ["A", "T", "C", "G"], LENGTH = 15, PAD = 4, COL_W = 56;
@@ -229,4 +229,4 @@ $("resetBtn").onclick = init;
 init();
 </script>
 </body>
-</html> 
+</html>

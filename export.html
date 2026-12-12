@@ -39,6 +39,7 @@ h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
     <div class="mrna" id="mrna" style="left:180px;top:170px;">mRNA</div>
   </div>
   <div class="actions">
+    <a class="btn" id="toTransBtn" href="translation.html" style="display:none;">翻訳へ進む →</a>
     <button class="btn sub" onclick="location.reload()">やり直す</button>
     <a class="btn sub" href="splicing.html">← スプライシングに戻る</a>
   </div>
@@ -81,6 +82,7 @@ mrna.addEventListener("pointermove", e => {
     cleared = true; dragging = false;
     mrna.classList.add("done");
     msg.innerHTML = "クリア！mRNAが核膜孔を通って細胞質へ出ました！<br>次はいよいよリボソームでの「翻訳」です！";
+    document.getElementById("toTransBtn").style.display = "inline-block";
   }
   px = nx; py = ny;
   mrna.style.left = (px / 360 * 100) + "%";

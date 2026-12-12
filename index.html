@@ -30,7 +30,7 @@ h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
 .end-mrna { position: absolute; left: 22%; width: 46%; bottom: 42px; height: 8px; background: #2563eb; border-radius: 999px; transition: transform 1.2s ease-in-out; }
 .end-mrna::after { content: "mRNA"; position: absolute; left: 0; top: 10px; font-size: 0.7rem; font-weight: 800; color: #2563eb; }
 .end-mrna.detached { transform: translateY(28px); }
-.ok-btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 12px 38px; font-size: 1.02rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+.ok-btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 12px 34px; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.3); display: inline-block; }
 .ok-btn:active { transform: scale(0.95); }
 .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .header-row h2 { font-size: 1.25rem; font-weight: 800; }
@@ -67,7 +67,7 @@ h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .reset-btn { background: #e2e8f0; color: #1e293b; border: none; border-radius: 10px; padding: 10px 16px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
 </style>
-</head>
+  </head>
 <body>
 <div class="app">
   <div class="card screen-center" id="promoScreen">
@@ -119,10 +119,11 @@ h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
       <div class="end-mrna" id="endMrna"></div>
     </div>
     <button class="ok-btn" id="detachBtn">離れさせる</button>
-    <button class="ok-btn" id="restartAllBtn" style="display:none;">最初からやり直す</button>
+    <a class="ok-btn" id="toSpliceBtn" href="splicing.html" style="display:none;text-decoration:none;margin:0 6px 8px;">スプライシングへ →</a>
+    <button class="reset-btn" id="restartAllBtn" style="display:none;padding:12px 24px;border-radius:999px;">最初からやり直す</button>
   </div>
 </div>
-<script>
+ <script>
 const COLORS = { A: "#ef4444", T: "#3b82f6", U: "#f59e0b", C: "#10b981", G: "#8b5cf6" };
 const PAIR = { A: "U", T: "A", C: "G", G: "C" }, DNA_PAIR = { A: "T", T: "A", C: "G", G: "C" };
 const BASES = ["A", "T", "C", "G"], LENGTH = 15, PAD = 4, COL_W = 56;
@@ -215,12 +216,12 @@ $("toEndBtn").onclick = () => showScreen("endScreen");
 $("detachBtn").onclick = () => {
   $("endPoly").classList.add("detached"); $("endMrna").classList.add("detached"); $("detachBtn").style.display = "none";
   $("endMsg").textContent = "RNAポリメラーゼとmRNAが離れています…";
-  setTimeout(() => { $("endMsg").textContent = "転写完了！ mRNAが完成しました！"; $("restartAllBtn").style.display = "inline-block"; }, 1200);
+  setTimeout(() => { $("endMsg").textContent = "転写完了！次はmRNAの加工（スプライシング）へ進もう！"; $("toSpliceBtn").style.display = "inline-block"; $("restartAllBtn").style.display = "inline-block"; }, 1200);
 };
 $("restartAllBtn").onclick = () => {
   $("promoPoly").classList.remove("bound"); $("bindBtn").style.display = "inline-block"; $("toIntroBtn").style.display = "none";
   $("promoMsg").textContent = "まず、RNAポリメラーゼがDNAの「プロモーター領域」に結合します。";
-  $("endPoly").classList.remove("detached"); $("endMrna").classList.remove("detached"); $("detachBtn").style.display = "inline-block"; $("restartAllBtn").style.display = "none";
+  $("endPoly").classList.remove("detached"); $("endMrna").classList.remove("detached"); $("detachBtn").style.display = "inline-block"; $("toSpliceBtn").style.display = "none"; $("restartAllBtn").style.display = "none";
   $("endMsg").textContent = "「ターミネーター領域」に着くと、RNAポリメラーゼとmRNAがDNAから離れます。";
   init(); showScreen("promoScreen");
 };
@@ -228,4 +229,4 @@ $("resetBtn").onclick = init;
 init();
 </script>
 </body>
-</html>
+</html> 

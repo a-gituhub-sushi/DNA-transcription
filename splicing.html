@@ -68,6 +68,7 @@ h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 10px; }
     <div class="q-fb" id="qFb"></div>
     <div class="actions">
       <button class="btn" id="nextQBtn" style="display:none;" onclick="nextQ()">次の問題へ →</button>
+      <a class="btn" id="toExportBtn" style="display:none;" href="export.html">核の外へ移動する →</a>
       <a class="btn sub" id="backBtn" style="display:none;" href="index.html">転写の最初に戻る</a>
     </div>
   </div>
@@ -151,8 +152,9 @@ function nextQ() {
     document.getElementById("qChoices").innerHTML = "";
     const fb = document.getElementById("qFb");
     fb.className = "q-fb ok";
-    fb.textContent = score === 3 ? "全問正解！転写からスプライシングまで完璧です！" : "おつかれさま！次はmRNAが核の外へ出て「翻訳」に進みます。";
+    fb.textContent = score === 3 ? "全問正解！転写からスプライシングまで完璧です！" : "おつかれさま！次はmRNAを核の外へ連れ出そう。";
     document.getElementById("nextQBtn").style.display = "none";
+    document.getElementById("toExportBtn").style.display = "inline-block";
     document.getElementById("backBtn").style.display = "inline-block";
   }
 }

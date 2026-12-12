@@ -3,67 +3,157 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>スプライシング（mRNAの加工）</title>
+<title>スプライシングと確認クイズ</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; user-select: none; -webkit-user-select: none; }
 body { background: #f4f7fb; color: #1e293b; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px 12px; }
-.card { width: 100%; max-width: 760px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.05); text-align: center; }
+.card { width: 100%; max-width: 780px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.05); text-align: center; }
 h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 10px; }
-.lead { font-size: 0.98rem; font-weight: 600; color: #334155; line-height: 1.6; margin-bottom: 18px; min-height: 3.2em; }
+.lead { font-size: 0.96rem; font-weight: 600; color: #334155; line-height: 1.6; margin-bottom: 16px; min-height: 3.1em; }
 .legend { display: flex; justify-content: center; gap: 16px; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 14px; }
 .legend span { display: flex; align-items: center; gap: 6px; }
-.dot { width: 16px; height: 10px; border-radius: 4px; display: inline-block; }
-.stage { height: 190px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 0 12px; margin-bottom: 20px; overflow: hidden; }
-.strand { display: flex; align-items: center; justify-content: center; }
-.seg { height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: #fff; border-radius: 8px; transition: all 0.7s ease; overflow: hidden; white-space: nowrap; }
-.exon { width: 105px; background: #2563eb; border: 2px solid #1d4ed8; box-shadow: 0 4px 10px rgba(37,99,235,0.2); }
-.intron { width: 115px; background: #94a3b8; border: 2px dashed #475569; cursor: pointer; margin: 0 2px; }
+.dot { width: 18px; height: 8px; border-radius: 4px; display: inline-block; }
+.stage { height: 195px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 0 10px; margin-bottom: 18px; overflow: hidden; }
+.strand { display: flex; align-items: flex-end; justify-content: center; }
+.seg { display: flex; flex-direction: column; align-items: center; transition: all 0.7s ease; overflow: hidden; }
+.seg-label { font-size: 0.68rem; font-weight: 800; margin-top: 6px; white-space: nowrap; }
+.exon .seg-label { color: #2563eb; }
+.intron { cursor: pointer; background: rgba(148,163,184,0.16); border: 2px dashed #64748b; border-radius: 10px; padding: 6px 3px 4px; margin: 0 3px; }
 .intron:active { transform: scale(0.94); }
-.intron small { font-size: 0.68rem; font-weight: 700; opacity: 0.95; }
-.intron.cut { transform: translateY(70px) rotate(12deg); opacity: 0; width: 0; margin: 0; border-width: 0; pointer-events: none; }
-.exon.joined { border-radius: 0; border-left: none; border-right: none; }
-.exon.joined:first-child { border-radius: 8px 0 0 8px; }
-.exon.joined:last-child { border-radius: 0 8px 8px 0; }
+.intron .seg-label { color: #475569; }
+.intron.cut { transform: translateY(80px) rotate(12deg); opacity: 0; max-width: 0; padding: 0; margin: 0; border-width: 0; pointer-events: none; }
+.bases { display: flex; gap: 3px; align-items: flex-end; padding: 0 2px; }
+.b { width: 26px; border-radius: 4px 4px 0 0; color: #fff; font-size: 0.78rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.b.long { height: 42px; }
+.b.short { height: 28px; }
+.intron .b { opacity: 0.55; }
+.bar { width: 100%; height: 8px; background: #2563eb; }
+.intron .bar { background: #94a3b8; }
 .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 11px 28px; font-size: 0.95rem; font-weight: 800; cursor: pointer; text-decoration: none; }
+.btn { background: #2563eb; color: #fff; border: none; border-radius: 999px; padding: 11px 28px; font-size: 0.95rem; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
 .btn.sub { background: #e2e8f0; color: #1e293b; }
+#quizBox { display: none; text-align: left; }
+.q-num { display: inline-block; background: #eff6ff; color: #2563eb; font-size: 0.8rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+.q-text { font-size: 1.08rem; font-weight: 800; margin-bottom: 14px; line-height: 1.5; }
+.choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.c-btn { text-align: left; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; font-weight: 700; color: #1e293b; cursor: pointer; }
+.c-btn.ok { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
+.c-btn.ng { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
+.q-fb { min-height: 44px; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; margin-bottom: 14px; display: none; }
+.q-fb.ok { display: block; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.q-fb.ng { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>スプライシング（mRNAの加工）</h1>
-  <p class="lead" id="msg">できたてのmRNAには不要な部分（イントロン）が含まれています。<br>グレーの「イントロン」をタップして切り落とそう！</p>
-  <div class="legend">
-    <span><i class="dot" style="background:#2563eb;"></i>エキソン（必要）</span>
-    <span><i class="dot" style="background:#94a3b8;border:1.5px dashed #475569;"></i>イントロン（不要）</span>
-  </div>
-  <div class="stage">
-    <div class="strand" id="strand">
-      <div class="seg exon">エキソン 1</div>
-      <div class="seg intron" onclick="cut(this)">✂️ イントロン<small>タップで切る</small></div>
-      <div class="seg exon">エキソン 2</div>
-      <div class="seg intron" onclick="cut(this)">✂️ イントロン<small>タップで切る</small></div>
-      <div class="seg exon">エキソン 3</div>
+  <div id="spliceBox">
+    <h1>スプライシング（mRNAの加工）</h1>
+    <p class="lead" id="msg">できたてのmRNAには不要な部分（イントロン）が含まれています。<br>点線で囲まれた「イントロン」をタップして切り落とそう！</p>
+    <div class="legend">
+      <span><i class="dot" style="background:#2563eb;"></i>エキソン（残す部分）</span>
+      <span><i class="dot" style="background:#94a3b8;"></i>イントロン（切る部分）</span>
+    </div>
+    <div class="stage"><div class="strand" id="strand"></div></div>
+    <div class="actions">
+      <button class="btn" id="toQuizBtn" style="display:none;" onclick="startQuiz()">確認クイズへ（全3問）→</button>
+      <button class="btn sub" onclick="location.reload()">やり直す</button>
+      <a class="btn sub" href="index.html">← 転写に戻る</a>
     </div>
   </div>
-  <div class="actions">
-    <button class="btn sub" onclick="location.reload()">やり直す</button>
-    <a class="btn sub" href="index.html">← 転写に戻る</a>
+
+  <div id="quizBox">
+    <span class="q-num" id="qNum">第1問 / 全3問</span>
+    <div class="q-text" id="qText"></div>
+    <div class="choices" id="qChoices"></div>
+    <div class="q-fb" id="qFb"></div>
+    <div class="actions">
+      <button class="btn" id="nextQBtn" style="display:none;" onclick="nextQ()">次の問題へ →</button>
+      <a class="btn sub" id="backBtn" style="display:none;" href="index.html">転写の最初に戻る</a>
+    </div>
   </div>
 </div>
+
 <script>
-let left = 2;
+const C = { A:"#ef4444", U:"#f59e0b", C:"#10b981", G:"#8b5cf6" };
+const SEGS = [
+  { type:"exon", label:"エキソン1", bases:["A","U","G"] },
+  { type:"intron", label:"✂️ イントロン", bases:["C","G","A"] },
+  { type:"exon", label:"エキソン2", bases:["U","C","A"] },
+  { type:"intron", label:"✂️ イントロン", bases:["G","U","C"] },
+  { type:"exon", label:"エキソン3", bases:["G","A","U"] }
+];
+const QUIZZES = [
+  { q:"DNAの2本鎖をほどきながらmRNAを作る酵素の名前は？", opts:["DNAポリメラーゼ","RNAポリメラーゼ","リボソーム"], ans:1, exp:"正解は「RNAポリメラーゼ」です。プロモーター領域に結合して転写を始めます。" },
+  { q:"スプライシングで切り落とされず、残ってつなぎ合わされる「必要な部分」の名前は？", opts:["エキソン","イントロン","ターミネーター"], ans:0, exp:"正解は「エキソン」です。切り落とされる不要な部分は「イントロン」と呼びます。" },
+  { q:"真核生物において、転写とスプライシングが行われる場所はどこ？", opts:["リボソーム","細胞質","核の中"], ans:2, exp:"正解は「核の中」です。完成したmRNAはこのあと核の外（細胞質）へ出ていきます。" }
+];
+
+let left = 2, qi = 0, score = 0, answered = false;
+const strand = document.getElementById("strand");
+SEGS.forEach(s => {
+  const bHtml = s.bases.map(b => `<div class="b ${b==="A"||b==="G"?"long":"short"}" style="background:${C[b]}">${b}</div>`).join("");
+  const div = document.createElement("div");
+  div.className = "seg " + s.type;
+  div.innerHTML = `<div class="bases">${bHtml}</div><div class="bar"></div><div class="seg-label">${s.label}</div>`;
+  if (s.type === "intron") div.onclick = () => cut(div);
+  strand.appendChild(div);
+});
+
 function cut(el) {
   if (el.classList.contains("cut")) return;
-  el.classList.add("cut");
-  left--;
-  if (left === 1) {
-    document.getElementById("msg").innerHTML = "ナイス！もう1つのイントロンもタップして切り落とそう。";
-  } else if (left === 0) {
-    setTimeout(() => {
-      document.querySelectorAll(".exon").forEach(e => e.classList.add("joined"));
-      document.getElementById("msg").innerHTML = "スプライシング完了！<br>必要なエキソンだけがつながり、成熟mRNAが完成しました！";
-    }, 550);
+  el.classList.add("cut"); left--;
+  if (left === 1) document.getElementById("msg").innerHTML = "ナイス！もう1つのイントロンもタップして切り落とそう。";
+  else if (left === 0) setTimeout(() => {
+    document.getElementById("msg").innerHTML = "スプライシング完了！<br>エキソンだけがつながり、1本の成熟mRNAが完成しました！";
+    document.getElementById("toQuizBtn").style.display = "inline-block";
+  }, 550);
+}
+
+function startQuiz() {
+  document.getElementById("spliceBox").style.display = "none";
+  document.getElementById("quizBox").style.display = "block";
+  renderQ();
+}
+
+function renderQ() {
+  answered = false;
+  const q = QUIZZES[qi];
+  document.getElementById("qNum").textContent = `第${qi+1}問 / 全${QUIZZES.length}問`;
+  document.getElementById("qText").textContent = q.q;
+  const fb = document.getElementById("qFb"); fb.className = "q-fb"; fb.textContent = "";
+  document.getElementById("nextQBtn").style.display = "none";
+  const box = document.getElementById("qChoices"); box.innerHTML = "";
+  q.opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "c-btn"; b.textContent = o;
+    b.onclick = () => checkQ(i, b);
+    box.appendChild(b);
+  });
+}
+
+function checkQ(i, btn) {
+  if (answered) return; answered = true;
+  const q = QUIZZES[qi], fb = document.getElementById("qFb");
+  const btns = document.querySelectorAll(".c-btn");
+  if (i === q.ans) { score++; btn.classList.add("ok"); fb.className = "q-fb ok"; fb.textContent = "⭕ " + q.exp; }
+  else { btn.classList.add("ng"); btns[q.ans].classList.add("ok"); fb.className = "q-fb ng"; fb.textContent = "❌ おしい！ " + q.exp; }
+  const next = document.getElementById("nextQBtn");
+  next.textContent = qi < QUIZZES.length - 1 ? "次の問題へ →" : "結果を見る";
+  next.style.display = "inline-block";
+}
+
+function nextQ() {
+  qi++;
+  if (qi < QUIZZES.length) renderQ();
+  else {
+    document.getElementById("qNum").textContent = "クイズ完了！";
+    document.getElementById("qText").textContent = `結果：${QUIZZES.length}問中 ${score}問 正解！`;
+    document.getElementById("qChoices").innerHTML = "";
+    const fb = document.getElementById("qFb");
+    fb.className = "q-fb ok";
+    fb.textContent = score === 3 ? "全問正解！転写からスプライシングまで完璧です！" : "おつかれさま！次はmRNAが核の外へ出て「翻訳」に進みます。";
+    document.getElementById("nextQBtn").style.display = "none";
+    document.getElementById("backBtn").style.display = "inline-block";
   }
 }
 </script>
